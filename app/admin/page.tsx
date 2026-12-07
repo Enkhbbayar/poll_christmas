@@ -18,6 +18,6 @@ export default async function Admin({searchParams}:{searchParams:Promise<{key?:s
  {error&&<p className="error">{error}</p>}
  {nominations.map((q,i)=>{const counts:Record<string,number>={};rows.forEach(r=>{const p=r.answers?.[i];if(p)counts[p]=(counts[p]||0)+1;});
  return <section className="panel" key={q}><h3>{q}</h3>{Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([p,n])=><div className="row" key={p}><span>{p}</span><strong>{n} санал</strong></div>)}{!Object.keys(counts).length&&<p className="small">Одоогоор санал алга.</p>}</section>;})}
- <section className="panel"><h3>Бүртгэгдсэн саналууд</h3><table><thead><tr><th>Нэр</th><th>Илгээсэн</th></tr></thead><tbody>{rows.map((r,i)=><tr key={i}><td>{r.voter_name}</td><td>{new Date(r.created_at).toLocaleString("mn-MN")}</td></tr>)}</tbody></table></section>
+ <section className="panel"><h3>Бүртгэгдсэн саналууд</h3><table><thead><tr><th>Санал</th><th>Илгээсэн</th></tr></thead><tbody>{rows.map((r,i)=><tr key={i}><td>{String(r.voter_name||"").startsWith("Нууц санал")?"Нууц санал":r.voter_name}</td><td>{new Date(r.created_at).toLocaleString("mn-MN")}</td></tr>)}</tbody></table></section>
  </main>;
 }
