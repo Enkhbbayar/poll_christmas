@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 
 type VoteRow = { voter_name: string; created_at: string; answers: string[] };
-type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number };
+type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; adminKey: string; photoUrls: Record<string,string> };
 
 const COLORS = ["#173e32", "#c79c56", "#6e9a82", "#9a744e", "#7890a4", "#b77a72"];
 const PEOPLE: Record<string,{photo:string;initial:string}> = {
@@ -15,15 +15,19 @@ const PEOPLE: Record<string,{photo:string;initial:string}> = {
   "Мөнхөө": {photo:"/people/munkhuu.jpg",initial:"М"}
 };
 
-function PersonPhoto({name,large=false}:{name:string;large?:boolean}) {
+function PersonPhoto({name,large=false,photoUrls}:{name:string;large?:boolean;photoUrls:Record<string,string>}) {
   const [failed,setFailed]=useState(false);
   const person=PEOPLE[name]||{photo:"",initial:name.slice(0,1)};
+  const photo=photoUrls[name]||person.photo;
   return <div className={large?"show-photo show-photo-large":"show-photo"}>
-    {!failed&&person.photo?<img src={person.photo} alt={name} onError={()=>setFailed(true)}/>:<span>{person.initial}</span>}
+    {!failed&&photo?<img src={photo} alt={name} onError={()=>setFailed(true)}/>:<span>{person.initial}</span>}
   </div>;
 }
 
-export default function AdminDashboard({ rows, nominations, peopleCount }: Props) {
+export default function AdminDashboard({ rows, nominations, peopleCount, adminKey, photoUrls: initialPhotoUrls }: Props) {
+ const [photoUrls,setPhotoUrls]=useState(initialPhotoUrls);
+ const [uploading,setUploading]=useState(false);
+ const [uploadMessage,setUploadMessage]=useState("");
   const [active, setActive] = useState(0);
   const [preview, setPreview] = useState(false);
   const [slide, setSlide] = useState(0);
@@ -40,6 +44,17 @@ export default function AdminDashboard({ rows, nominations, peopleCount }: Props
   const previewIndex = slide - 1;
   const previewQuestion = previewIndex >= 0 && previewIndex < nominations.length ? data[previewIndex] : null;
 
+  async function uploadPersonPhoto(name:string,file?:File){
+   if(!file)return;
+   if(file.size>5242880){setUploadMessage("Зураг 5MB-аас бага байх ёстой.");return;}
+   setUploading(true);setUploadMessage("");
+   try{
+    const form=new FormData();form.append("photo",file);form.append("person",name);form.append("key",adminKey);
+    const response=await fetch("/api/admin/person-photo",{method:"POST",body:form});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"Upload амжилтгүй.");
+    setPhotoUrls((prev)=>({...prev,[name]:result.url}));setUploadMessage(name+" зургийг хадгаллаа.");
+   }catch(e){setUploadMessage(e instanceof Error?e.message:"Upload алдаа.");}finally{setUploading(false);}
+  }
   function change(next: number) { setActive((next + nominations.length) % nominations.length); }
   function changeSlide(next:number){setSlide(Math.max(0,Math.min(totalSlides-1,next)));}
   function openPreview(){setSlide(0);setPreview(true);}
@@ -69,6 +84,13 @@ export default function AdminDashboard({ rows, nominations, peopleCount }: Props
 
   return <>
   <div className="admin-dashboard">
+    <section className="panel admin-photo-manager">
+      <h3>Оролцогчдын зураг upload хийх</h3>
+      <div className="admin-photo-grid">{Object.keys(PEOPLE).map(name=><label className="admin-photo-item" key={name}>
+        <span>{name}</span><small>{photoUrls[name]?"Зураг оруулсан":"Зураг сонгох"}</small>
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={e=>uploadPersonPhoto(name,e.target.files?.[0])}/>
+      </label>)}</div>{uploadMessage&&<p className="small">{uploadMessage}</p>}
+    </section>
     <div className="admin-stats">
       <div className="admin-stat"><span>САНАЛ ӨГСӨН</span><strong>{rows.length}<small> / {peopleCount}</small></strong></div>
       <div className="admin-stat"><span>ИРЦ</span><strong>{turnout}%</strong><div className="admin-meter"><i style={{width:`${Math.min(turnout,100)}%`}} /></div></div>
@@ -104,10 +126,10 @@ export default function AdminDashboard({ rows, nominations, peopleCount }: Props
         <p className="slide-number">НОМИНАЦИ {String(previewIndex+1).padStart(2,"0")} / 06</p>
         <h1>{previewQuestion.question}</h1>
         <div className="slide-winner-area">
-          {previewQuestion.winner?<><PersonPhoto name={previewQuestion.winner[0]} large/><div className="slide-winner-copy"><span>🏆 ХАМГИЙН ИХ САНАЛ АВСАН</span><strong>{previewQuestion.winner[0]}</strong><small>{previewQuestion.winner[1]} санал · {Math.round(previewQuestion.winner[1]/previewQuestion.total*100)}%</small></div></>:<div className="slide-no-votes">Одоогоор санал ирээгүй байна</div>}
+          {previewQuestion.winner?<><PersonPhoto name={previewQuestion.winner[0]} large photoUrls={photoUrls}/><div className="slide-winner-copy"><span>🏆 ХАМГИЙН ИХ САНАЛ АВСАН</span><strong>{previewQuestion.winner[0]}</strong><small>{previewQuestion.winner[1]} санал · {Math.round(previewQuestion.winner[1]/previewQuestion.total*100)}%</small></div></>:<div className="slide-no-votes">Одоогоор санал ирээгүй байна</div>}
         </div>
         <div className="slide-chart-section">
-          <div className="slide-all-results">{previewQuestion.entries.map(([name,count],i)=><div key={name}><PersonPhoto name={name}/><span>{name}</span><b>{count}</b><i><em style={{width:`${previewQuestion.total?count/previewQuestion.total*100:0}%`,background:COLORS[i%COLORS.length]}}/></i></div>)}</div>
+          <div className="slide-all-results">{previewQuestion.entries.map(([name,count],i)=><div key={name}><PersonPhoto name={name} photoUrls={photoUrls}/><span>{name}</span><b>{count}</b><i><em style={{width:`${previewQuestion.total?count/previewQuestion.total*100:0}%`,background:COLORS[i%COLORS.length]}}/></i></div>)}</div>
           <div className="slide-pie-wrap">
             {previewQuestion.total>0?<svg viewBox="0 0 240 240" role="img" aria-label="Саналын хуваарилалтын тойрог диаграм">
               {(()=>{let angle=-Math.PI/2;return previewQuestion.entries.map(([name,count],i)=>{const slice=count/previewQuestion.total*Math.PI*2;const x1=120+104*Math.cos(angle),y1=120+104*Math.sin(angle);angle+=slice;const x2=120+104*Math.cos(angle),y2=120+104*Math.sin(angle);const large=slice>Math.PI?1:0;return <path key={name} d={`M 120 120 L ${x1} ${y1} A 104 104 0 ${large} 1 ${x2} ${y2} Z`} fill={COLORS[i%COLORS.length]} stroke="#173e32" strokeWidth="2"/>;});})()}
