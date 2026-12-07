@@ -238,3 +238,21 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;bor
  .slide-chart-section .slide-all-results{padding:5px 0;gap:5px 12px}
  .slide-pie-wrap svg{width:140px}
 }
+
+/* Slideshow result panel mirrors the admin results chart + legend layout */
+.slide-chart-section{grid-template-columns:minmax(180px,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,34px);align-items:center}
+.slide-pie-wrap{grid-column:1;grid-row:1;background:#ffffff0d;border:1px solid #ffffff25;border-radius:16px;padding:12px;min-height:0}
+.slide-pie-wrap svg{width:min(100%,210px);max-height:27vh}
+.slide-chart-section .slide-all-results{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;gap:0;padding:8px 14px;background:#ffffff0d;border:1px solid #ffffff25;border-radius:16px}
+.slide-chart-section .slide-all-results>div{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff24;font-size:clamp(10px,1vw,12px)}
+.slide-chart-section .slide-all-results>div:last-child{border-bottom:0}
+.slide-chart-section .slide-all-results>div>i{grid-column:2/4;height:5px;background:#ffffff26}
+.slide-chart-section .slide-all-results>div>b{color:#fff;font-weight:800}
+.slide-chart-section .slide-all-results>div>span{color:#fff}
+@media(max-width:700px){
+ .slide-chart-section{grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr);gap:8px}
+ .slide-pie-wrap{padding:7px;border-radius:11px}
+ .slide-pie-wrap svg{width:min(100%,125px);max-height:19vh}
+ .slide-chart-section .slide-all-results{padding:5px 8px;border-radius:11px}
+ .slide-chart-section .slide-all-results>div{grid-template-columns:22px minmax(0,1fr) auto;gap:4px;padding:6px 0;font-size:8px}
+}
