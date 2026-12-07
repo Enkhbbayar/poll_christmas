@@ -136,3 +136,105 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;bor
 .my-photo-button{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:999px;background:#173e32;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
 .my-photo-button input{display:none}
 @media(max-width:480px){.my-photo-upload{padding:12px;gap:12px}.my-photo-preview{width:54px;height:72px}.my-photo-copy strong{font-size:12px}}
+
+/* Supernova slideshow: keep every slide inside the viewport without inner scrolling */
+.slideshow-overlay{
+  box-sizing:border-box;
+  padding:54px 22px 12px;
+  gap:0;
+  overflow:hidden;
+}
+.slideshow-stage{
+  box-sizing:border-box;
+  width:min(100%,1120px);
+  height:calc(100dvh - 150px);
+  max-height:780px;
+  min-height:0;
+  flex:1 1 auto;
+}
+.slideshow-question{
+  box-sizing:border-box;
+  min-height:0;
+  overflow:hidden;
+  padding:clamp(18px,2.3vh,28px) clamp(22px,3vw,42px) clamp(16px,2vh,24px);
+}
+.slide-topline{padding-bottom:10px;flex:none}
+.slide-number{margin:clamp(12px,2vh,20px) 0 6px;flex:none}
+.slideshow-question h1{
+  font-size:clamp(27px,3.7vw,44px);
+  line-height:1.04;
+  margin:0 0 10px;
+  flex:none;
+}
+.slide-winner-area{
+  flex:none;
+  align-items:center!important;
+  gap:clamp(14px,2vw,24px);
+  padding:10px 0 14px;
+}
+.show-photo-large{
+  width:clamp(76px,11vh,112px)!important;
+  height:clamp(76px,11vh,112px)!important;
+  aspect-ratio:1/1!important;
+  border-radius:16px!important;
+  object-fit:cover;
+  flex:none;
+}
+.slide-winner-copy strong{font-size:clamp(26px,3vw,36px)}
+.slide-chart-section{
+  flex:1 1 0;
+  min-height:0;
+  grid-template-columns:minmax(0,1fr) minmax(150px,220px);
+  gap:clamp(12px,2vw,24px);
+  overflow:hidden;
+}
+.slide-chart-section .slide-all-results{
+  min-height:0;
+  padding:10px 0;
+  gap:clamp(7px,1.2vh,12px) 18px;
+  align-content:center;
+}
+.slide-all-results>div{font-size:clamp(10px,1vw,12px)}
+.slide-pie-wrap svg{width:min(100%,190px);max-height:25vh}
+.slideshow-cover,.slideshow-thanks{box-sizing:border-box;padding:clamp(20px,4vh,40px)}
+.slideshow-controls{flex:none;margin-top:12px}
+.slideshow-hint{flex:none;margin:8px 0 0}
+@media(max-width:700px){
+ .slideshow-overlay{padding:48px 10px 8px}
+ .slideshow-stage{height:calc(100dvh - 138px);max-height:none}
+ .slideshow-question{padding:14px 14px 12px;border-radius:15px}
+ .slide-topline{font-size:8px;letter-spacing:1.2px;padding-bottom:7px}
+ .slide-number{font-size:8px;margin:9px 0 4px}
+ .slideshow-question h1{font-size:clamp(21px,5.5vw,30px);line-height:1.03;margin-bottom:7px}
+ .slide-winner-area{gap:10px;padding:7px 0 9px}
+ .show-photo-large{width:clamp(58px,10vh,82px)!important;height:clamp(58px,10vh,82px)!important;border-radius:12px!important}
+ .slide-winner-copy>span{font-size:7px;letter-spacing:.7px}
+ .slide-winner-copy strong{font-size:clamp(22px,5vw,29px)}
+ .slide-winner-copy small{font-size:10px}
+ .slide-chart-section{grid-template-columns:minmax(0,1fr) 112px;gap:7px}
+ .slide-chart-section .slide-all-results{grid-template-columns:1fr 1fr;gap:6px 7px;padding:6px 0}
+ .slide-chart-section .slide-all-results>div{grid-template-columns:22px minmax(0,1fr) auto;font-size:8px;gap:4px}
+ .slide-chart-section .slide-all-results .show-photo{width:21px;height:21px;font-size:10px}
+ .slide-all-results>div>i{height:3px}
+ .slide-pie-wrap svg{width:108px;max-height:18vh}
+ .slide-pie-wrap>span{font-size:6px;letter-spacing:.5px;text-align:center}
+ .slideshow-controls{margin-top:8px;gap:6px}
+ .slideshow-controls>button{padding:7px 9px;font-size:9px}
+ .slideshow-dots{gap:4px}
+ .slideshow-dots button{width:5px;height:5px}
+ .slideshow-dots button.active{width:14px}
+ .slideshow-hint{font-size:8px;margin-top:5px}
+ .slideshow-cover,.slideshow-thanks{padding:18px 12px}
+ .slide-star{font-size:42px;margin-bottom:18px}
+ .slideshow-cover h1,.slideshow-thanks h1{font-size:clamp(42px,12vw,70px)}
+}
+@media(max-height:620px) and (min-width:701px){
+ .slideshow-overlay{padding-top:44px}
+ .slideshow-stage{height:calc(100dvh - 125px)}
+ .slideshow-question{padding-top:12px;padding-bottom:10px}
+ .slide-number{margin:8px 0 4px}
+ .slide-winner-area{padding:6px 0 8px}
+ .show-photo-large{width:68px!important;height:68px!important}
+ .slide-chart-section .slide-all-results{padding:5px 0;gap:5px 12px}
+ .slide-pie-wrap svg{width:140px}
+}
