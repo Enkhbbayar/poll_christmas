@@ -7,8 +7,23 @@ export default function VoteForm({person,slug}:{person:string;slug:string}) {
  const [busy,setBusy]=useState(false);
  const [done,setDone]=useState(false);
  const [error,setError]=useState("");
+ const [photoUrl,setPhotoUrl]=useState("");
+ const [photoBusy,setPhotoBusy]=useState(false);
+ const [photoMessage,setPhotoMessage]=useState("");
  const used=useMemo(()=>new Set(Object.values(answers)),[answers]);
  const completed=Object.keys(answers).length;
+ async function uploadMyPhoto(file?:File){
+  if(!file)return;
+  if(file.size>5242880){setPhotoMessage("Зураг 5MB-аас бага байх ёстой.");return;}
+  setPhotoBusy(true);setPhotoMessage("");
+  try{
+   const form=new FormData();form.append("photo",file);form.append("slug",slug);
+   const res=await fetch("/api/person-photo",{method:"POST",body:form});
+   const data=await res.json();if(!res.ok)throw new Error(data.error||"Upload амжилтгүй.");
+   setPhotoUrl(data.url);setPhotoMessage("Таны зураг амжилттай хадгалагдлаа.");
+  }catch(e){setPhotoMessage(e instanceof Error?e.message:"Зураг upload хийхэд алдаа гарлаа.");}
+  finally{setPhotoBusy(false);}
+ }
  async function submit(){
    setError("");
    if(nominations.some((_,i)=>!answers[i])){setError("Бүх номинацид хүн сонгоно уу.");return;}
@@ -25,6 +40,13 @@ export default function VoteForm({person,slug}:{person:string;slug:string}) {
  return <main className="shell">
    <header className="topbar"><div className="brand-mark">✳</div><span>SUPERNOVA AWARDS <b>2026</b></span><span className="live-pill"><i/> САНАЛ АВЧ БАЙНА</span></header>
    <section className="hero"><p className="eyebrow">THE YEAR-END CELEBRATION</p><h1>Шинэ жилийн<br/><em>номинаци</em></h1><h2 className="welcome">Сайн байна уу, {person}!</h2><p className="hero-copy">Номинаци бүрд хамгийн тохирох нэг хүний нэрийг сонгоорой. Нэг хүнийг хоёр удаа сонгох боломжгүй.</p><div className="hero-foot"><span>🎄 2026 · ХАМТ ОЛНЫ САНАЛ АСУУЛГА</span><span>01 — 06</span></div></section>
+   <section className="my-photo-upload">
+    <div className="my-photo-preview">{photoUrl?<img src={photoUrl} alt={person}/>:<span>{person.slice(0,1)}</span>}</div>
+    <div className="my-photo-copy"><strong>Өөрийн зургаа оруулах</strong><p>Таны зураг шинэ жилийн preview слайд дээр харагдана.</p>
+     <label className="my-photo-button">{photoBusy?"Хадгалж байна…":photoUrl?"Зургаа солих":"Зураг upload хийх"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={photoBusy} onChange={e=>uploadMyPhoto(e.target.files?.[0])}/></label>
+     {photoMessage&&<small role="status">{photoMessage}</small>}<small>JPG, PNG, WebP · 5MB хүртэл</small>
+    </div>
+   </section>
    <div className="progress-head"><div><span className="section-kicker">НОМИНАЦИ</span><strong>{completed}<small> / {nominations.length} сонгосон</small></strong></div><div className="progress-track"><div style={{width:(completed/nominations.length*100)+"%"}}/></div></div>
    <section className="nomination-list">{nominations.map((q,i)=>{const available=people.filter(p=>!used.has(p)||answers[i]===p);return <article className={"nomination-card "+(answers[i]?"is-complete":"")} key={q}><div className="nomination-top"><span className="nomination-number">{String(i+1).padStart(2,"0")}</span><span className="choice-state">{answers[i]?"✓ СОНГОСОН":"СОНГОЛТ ХИЙНЭ ҮҮ"}</span></div><h2>{q}</h2><div className="people-grid">{available.map(p=><button type="button" className={"person-option "+(answers[i]===p?"is-selected":"")} key={p} aria-pressed={answers[i]===p} onClick={()=>{setAnswers(old=>{const next={...old};if(next[i]===p)delete next[i];else next[i]=p;return next;});setError("");}}><span>{p}</span><b>✓</b></button>)}</div></article>;})}</section>
    {error&&<p className="error" role="alert">{error}</p>}
