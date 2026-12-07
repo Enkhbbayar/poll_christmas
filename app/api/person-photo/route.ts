@@ -1,51 +1,72 @@
 import { NextResponse } from "next/server";
+import { v2 as cloudinary } from "cloudinary";
+import { Readable } from "node:stream";
 import { personBySlug } from "@/lib/data";
 
-const FUNCTION_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const API_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export const runtime = "nodejs";
 
-async function callPhotoFunction(method: "GET" | "POST", slug: string, body?: FormData) {
-  if (!FUNCTION_URL || !API_KEY) throw new Error("Missing Supabase URL or API key");
-  const baseUrl = FUNCTION_URL.endsWith("/") ? FUNCTION_URL.slice(0, -1) : FUNCTION_URL;
-  const endpoint = baseUrl + "/functions/v1/participant-photo";
-  const headers: Record<string, string> = { apikey: API_KEY };
-  if (method === "GET") {
-    const response = await fetch(endpoint + "?slug=" + encodeURIComponent(slug), { method, headers, cache: "no-store" });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "Зураг уншихад алдаа гарлаа.");
-    return payload;
+function configureCloudinary() {
+  if (!process.env.CLOUDINARY_URL) {
+    throw new Error("Cloudinary тохиргоо олдсонгүй.");
   }
-  const response = await fetch(endpoint, { method, headers, body });
-  const payload = await response.json();
-  if (!response.ok) throw new Error(payload.error || "Зураг хадгалахад алдаа гарлаа.");
-  return payload;
+  cloudinary.config({ secure: true });
+}
+
+function uploadBuffer(buffer: Buffer, slug: string): Promise<{ secure_url: string }> {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "supernova-people",
+        public_id: slug,
+        resource_type: "image",
+        overwrite: true,
+        invalidate: true,
+        transformation: [{ width: 1200, height: 1200, crop: "limit" }, { quality: "auto", fetch_format: "auto" }],
+      },
+      (error, result) => {
+        if (error || !result) reject(error || new Error("Cloudinary upload үр дүн буцаасангүй."));
+        else resolve({ secure_url: result.secure_url });
+      }
+    );
+    Readable.from(buffer).pipe(stream);
+  });
 }
 
 export async function POST(req: Request) {
   try {
+    configureCloudinary();
     const form = await req.formData();
     const slug = String(form.get("slug") || "").toLowerCase();
     const file = form.get("photo");
     if (!personBySlug[slug]) return NextResponse.json({ error: "Хувийн линк буруу байна." }, { status: 400 });
     if (!(file instanceof File)) return NextResponse.json({ error: "Зураг сонгоно уу." }, { status: 400 });
-    const types = ["image/jpeg", "image/png", "image/webp"];
-    if (!types.includes(file.type)) return NextResponse.json({ error: "JPG, PNG эсвэл WebP зураг сонгоно уу." }, { status: 400 });
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) return NextResponse.json({ error: "JPG, PNG эсвэл WebP зураг сонгоно уу." }, { status: 400 });
     if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: "Зургийн хэмжээ 5MB-аас бага байх ёстой." }, { status: 400 });
-    return NextResponse.json(await callPhotoFunction("POST", slug, form));
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const result = await uploadBuffer(buffer, slug);
+    return NextResponse.json({ url: result.secure_url });
   } catch (error) {
-    console.error("Participant photo upload:", error);
-    const detail = error instanceof Error ? error.message : "Unknown error";
-    return NextResponse.json({ error: "Зураг хадгалахад алдаа гарлаа: " + detail }, { status: 500 });
+    console.error("Cloudinary participant photo upload:", error);
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Зураг хадгалахад алдаа гарлаа." }, { status: 500 });
   }
 }
 
 export async function GET(req: Request) {
   try {
+    configureCloudinary();
     const slug = new URL(req.url).searchParams.get("slug")?.toLowerCase() || "";
     if (!personBySlug[slug]) return NextResponse.json({ error: "Хувийн линк буруу байна." }, { status: 400 });
-    return NextResponse.json(await callPhotoFunction("GET", slug));
+    try {
+      const result = await cloudinary.api.resource("supernova-people/" + slug, { resource_type: "image" });
+      return NextResponse.json({ url: result.secure_url });
+    } catch (error) {
+      const cloudError = error as { http_code?: number; error?: { http_code?: number } };
+      if (cloudError.http_code === 404 || cloudError.error?.http_code === 404) return NextResponse.json({ url: null });
+      throw error;
+    }
   } catch (error) {
-    console.error("Participant photo read:", error);
-    return NextResponse.json({ error: "Зураг уншихад алдаа гарлаа.", detail: error instanceof Error ? error.message : String(error) }, { status: 500 });
+    console.error("Cloudinary participant photo read:", error);
+    return NextResponse.json({ error: "Зураг уншихад алдаа гарлаа." }, { status: 500 });
   }
 }
