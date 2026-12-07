@@ -27,6 +27,6 @@ export default async function Admin({searchParams}:{searchParams:Promise<{key?:s
  return <main className="admin-shell">
   <div className="hero"><p className="eyebrow">SUPERNOVA AWARDS · 2026</p><h1>📊 Саналын үр дүн</h1><p>Нийт оролцогчдын явц ба номинаци тус бүрийн үр дүн</p></div>
   {error&&<p className="error">{error}</p>}
-  {!error&&<AdminDashboard rows={rows} nominations={nominations} peopleCount={people.length} adminKey={params.key!} photoUrls={photoUrls}/>}
+  {!error&&<AdminDashboard rows={rows} nominations={nominations} peopleCount={people.length} photoUrls={photoUrls}/>}
  </main>;
 }
