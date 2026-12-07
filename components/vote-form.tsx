@@ -1,5 +1,5 @@
 "use client";
-import { useMemo,useState } from "react";
+import { useMemo,useState,useEffect } from "react";
 import { people,nominations } from "@/lib/data";
 
 export default function VoteForm({person,slug}:{person:string;slug:string}) {
@@ -10,6 +10,7 @@ export default function VoteForm({person,slug}:{person:string;slug:string}) {
  const [photoUrl,setPhotoUrl]=useState("");
  const [photoBusy,setPhotoBusy]=useState(false);
  const [photoMessage,setPhotoMessage]=useState("");
+ useEffect(()=>{fetch("/api/person-photo?slug="+slug).then(r=>r.json()).then(d=>{if(d.url)setPhotoUrl(d.url);}).catch(()=>{});},[slug]);
  const used=useMemo(()=>new Set(Object.values(answers)),[answers]);
  const completed=Object.keys(answers).length;
  async function uploadMyPhoto(file?:File){
