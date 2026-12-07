@@ -1,15 +1,18 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nominations } from "@/lib/data";
 export const dynamic="force-dynamic";
+
 export default async function Admin({searchParams}:{searchParams:Promise<{key?:string}>}) {
  const params=await searchParams;
- if(!process.env.ADMIN_PASSWORD||params.key!==process.env.ADMIN_PASSWORD)
+ if(!process.env.ADMIN_PASSWORD || params.key!==process.env.ADMIN_PASSWORD)
   return <main><div className="hero"><h1>Админ хэсэг</h1><p>Админы нууц түлхүүр шаардлагатай.</p></div><p className="small">URL: /admin?key=ТАНЫ_ADMIN_PASSWORD</p></main>;
  let rows:any[]=[]; let error="";
  try {
   const result=await supabaseAdmin().rpc("admin_get_votes",{p_password:params.key});
   if(result.error) throw result.error;
-  rows=Array.isArray(result.data)?result.data:[];
+  const payload=result.data;
+  rows=Array.isArray(payload)?payload:(typeof payload==="string"?JSON.parse(payload):[]);
+  if(!Array.isArray(rows)) throw new Error("Unexpected admin_get_votes response format");
  } catch(e) {console.error("Admin results error:",e);error="Үр дүн уншихад алдаа гарлаа. Тохиргоог шалгана уу.";}
  return <main><div className="hero"><h1>📊 Саналын үр дүн</h1><p>Нийт санал: {rows.length}</p></div>
  {error&&<p className="error">{error}</p>}
