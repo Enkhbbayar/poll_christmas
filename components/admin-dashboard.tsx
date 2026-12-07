@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 
 type VoteRow = { voter_name: string; created_at: string; answers: string[] };
-type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; adminKey: string; photoUrls: Record<string,string> };
+type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
 
 const COLORS = ["#173e32", "#c79c56", "#6e9a82", "#9a744e", "#7890a4", "#b77a72"];
 const PEOPLE: Record<string,{photo:string;initial:string}> = {
@@ -24,10 +24,7 @@ function PersonPhoto({name,large=false,photoUrls}:{name:string;large?:boolean;ph
   </div>;
 }
 
-export default function AdminDashboard({ rows, nominations, peopleCount, adminKey, photoUrls: initialPhotoUrls }: Props) {
- const [photoUrls,setPhotoUrls]=useState(initialPhotoUrls);
- const [uploading,setUploading]=useState(false);
- const [uploadMessage,setUploadMessage]=useState("");
+export default function AdminDashboard({ rows, nominations, peopleCount, photoUrls }: Props) {
   const [active, setActive] = useState(0);
   const [preview, setPreview] = useState(false);
   const [slide, setSlide] = useState(0);
@@ -44,17 +41,6 @@ export default function AdminDashboard({ rows, nominations, peopleCount, adminKe
   const previewIndex = slide - 1;
   const previewQuestion = previewIndex >= 0 && previewIndex < nominations.length ? data[previewIndex] : null;
 
-  async function uploadPersonPhoto(name:string,file?:File){
-   if(!file)return;
-   if(file.size>5242880){setUploadMessage("Зураг 5MB-аас бага байх ёстой.");return;}
-   setUploading(true);setUploadMessage("");
-   try{
-    const form=new FormData();form.append("photo",file);form.append("person",name);form.append("key",adminKey);
-    const response=await fetch("/api/admin/person-photo",{method:"POST",body:form});
-    const result=await response.json();if(!response.ok)throw new Error(result.error||"Upload амжилтгүй.");
-    setPhotoUrls((prev)=>({...prev,[name]:result.url}));setUploadMessage(name+" зургийг хадгаллаа.");
-   }catch(e){setUploadMessage(e instanceof Error?e.message:"Upload алдаа.");}finally{setUploading(false);}
-  }
   function change(next: number) { setActive((next + nominations.length) % nominations.length); }
   function changeSlide(next:number){setSlide(Math.max(0,Math.min(totalSlides-1,next)));}
   function openPreview(){setSlide(0);setPreview(true);}
@@ -84,13 +70,6 @@ export default function AdminDashboard({ rows, nominations, peopleCount, adminKe
 
   return <>
   <div className="admin-dashboard">
-    <section className="panel admin-photo-manager">
-      <h3>Оролцогчдын зураг upload хийх</h3>
-      <div className="admin-photo-grid">{Object.keys(PEOPLE).map(name=><label className="admin-photo-item" key={name}>
-        <span>{name}</span><small>{photoUrls[name]?"Зураг оруулсан":"Зураг сонгох"}</small>
-        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={e=>uploadPersonPhoto(name,e.target.files?.[0])}/>
-      </label>)}</div>{uploadMessage&&<p className="small">{uploadMessage}</p>}
-    </section>
     <div className="admin-stats">
       <div className="admin-stat"><span>САНАЛ ӨГСӨН</span><strong>{rows.length}<small> / {peopleCount}</small></strong></div>
       <div className="admin-stat"><span>ИРЦ</span><strong>{turnout}%</strong><div className="admin-meter"><i style={{width:`${Math.min(turnout,100)}%`}} /></div></div>
