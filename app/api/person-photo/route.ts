@@ -21,3 +21,17 @@ export async function POST(req:Request){
   return NextResponse.json({ok:true,url:data.publicUrl+"?v="+Date.now()});
  }catch(error){console.error("Participant photo upload:",error);return NextResponse.json({error:"Зураг хадгалахад алдаа гарлаа."},{status:500});}
 }
+export async function GET(req:Request){
+ try{
+  const slug=new URL(req.url).searchParams.get("slug")?.toLowerCase()||"";
+  if(!personBySlug[slug])return NextResponse.json({error:"Хувийн линк буруу байна."},{status:400});
+  const storage=supabaseAdmin().storage.from("supernova-people");
+  for(const ext of ["jpg","png","webp"]){
+   const path=slug+"."+ext;
+   const {data}=storage.getPublicUrl(path);
+   const check=await storage.list("",{search:path,limit:1});
+   if(check.data?.some(item=>item.name===path))return NextResponse.json({url:data.publicUrl});
+  }
+  return NextResponse.json({url:null});
+ }catch{return NextResponse.json({error:"Зураг уншихад алдаа гарлаа."},{status:500});}
+}
