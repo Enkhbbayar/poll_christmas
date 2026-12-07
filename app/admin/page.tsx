@@ -1,3 +1,4 @@
+import { v2 as cloudinary } from "cloudinary";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nominations, people } from "@/lib/data";
 import AdminDashboard from "@/components/admin-dashboard";
@@ -14,12 +15,13 @@ export default async function Admin({searchParams}:{searchParams:Promise<{key?:s
   const payload=result.data;
   rows=Array.isArray(payload)?payload:(typeof payload==="string"?JSON.parse(payload):[]);
   if(!Array.isArray(rows)) throw new Error("Unexpected admin_get_votes response format");
-  const storage=supabaseAdmin().storage.from("supernova-people");
-  const {data:photos}=await storage.list("",{limit:100});
+  if(!process.env.CLOUDINARY_URL) throw new Error("Cloudinary тохиргоо олдсонгүй.");
+  cloudinary.config({secure:true});
+  const photos=await cloudinary.api.resources({type:"upload",prefix:"supernova-people/",max_results:100});
   const slugToName:Record<string,string>={bat:"Бат",bold:"Болд",dorj:"Дорж",sukh:"Сүх",ganaa:"Ганаа",munkhuu:"Мөнхөө"};
-  for(const photo of photos||[]){
-   const slug=photo.name.split(".")[0];
-   if(slugToName[slug])photoUrls[slugToName[slug]]=storage.getPublicUrl(photo.name).data.publicUrl;
+  for(const photo of photos.resources||[]){
+   const slug=String(photo.public_id).split("/").pop()?.split(".")[0];
+   if(slug&&slugToName[slug])photoUrls[slugToName[slug]]=photo.secure_url;
   }
  } catch(e) {console.error("Admin results error:",e);error="Үр дүн уншихад алдаа гарлаа. Тохиргоог шалгана уу.";}
  return <main className="admin-shell">
