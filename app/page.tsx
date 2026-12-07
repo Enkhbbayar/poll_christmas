@@ -1,41 +1,18 @@
 "use client";
-import { useMemo, useState } from "react";
-import { people, nominations } from "@/lib/data";
-
-export default function Home() {
-  const [name,setName]=useState("");
-  const [answers,setAnswers]=useState<Record<number,string>>({});
-  const [busy,setBusy]=useState(false);
-  const [done,setDone]=useState(false);
-  const [error,setError]=useState("");
-  const used=useMemo(()=>new Set(Object.values(answers)),[answers]);
-  function choose(i:number,p:string){setAnswers(old=>({...old,[i]:p}));}
-  async function submit(){
-    setError("");
-    if(!name.trim()){setError("Нэрээ бичнэ үү.");return;}
-    if(nominations.some((_,i)=>!answers[i])){setError("Бүх номинацид хүн сонгоно уу.");return;}
-    setBusy(true);
-    try{
-      const res=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name.trim(),answers})});
-      const data=await res.json();
-      if(!res.ok) throw new Error(data.error||"Санал илгээхэд алдаа гарлаа.");
-      setDone(true);
-    }catch(e){setError(e instanceof Error?e.message:"Алдаа гарлаа.");}
-    finally{setBusy(false);}
-  }
-  if(done)return <main><div className="hero"><h1>Санал амжилттай бүртгэгдлээ! 🎉</h1><p>Оролцсонд баярлалаа. Үр дүнг зөвхөн зохион байгуулагч харна.</p></div></main>;
-  return <main>
-    <div className="hero"><h1>🎄 Шинэ жилийн номинаци</h1><p>Нэрээ бичээд номинаци бүрд тохирох нэг хүнийг сонгоорой. Нэг хүнийг хоёр удаа сонгох боломжгүй.</p></div>
-    <section className="panel"><label htmlFor="voter">Таны нэр</label><input id="voter" className="field" value={name} onChange={e=>setName(e.target.value)} placeholder="Нэрээ бичнэ үү"/></section>
-    {nominations.map((q,i)=>{
-      const available=people.filter(p=>!used.has(p)||answers[i]===p);
-      return <section className="panel" key={q}>
-        <div className="row"><strong>{i+1}. {q}</strong><span className="small">{answers[i]?"Сонгосон":"Сонгоогүй"}</span></div>
-        {available.map(p=><label className="option" key={p}><input type="radio" name={`q${i}`} checked={answers[i]===p} onChange={()=>choose(i,p)}/>{p}</label>)}
-      </section>;
-    })}
-    {error&&<p className="error">{error}</p>}
-    <button disabled={busy} onClick={submit}>{busy?"Илгээж байна...":"Саналаа илгээх"}</button>
-    <p className="small">Туршилтын оролцогчдын нэрсийг дараа нь lib/data.ts файлаас сольж болно.</p>
-  </main>;
+import { useMemo,useState } from "react";
+import { people,nominations } from "@/lib/data";
+export default function Home(){
+ const [name,setName]=useState("");const [answers,setAnswers]=useState<Record<number,string>>({});const [busy,setBusy]=useState(false);const [done,setDone]=useState(false);const [error,setError]=useState("");
+ const used=useMemo(()=>new Set(Object.values(answers)),[answers]);const completed=Object.keys(answers).length;
+ async function submit(){setError("");if(!name.trim()){setError("Нэрээ бичнэ үү.");return;}if(nominations.some((_,i)=>!answers[i])){setError("Бүх номинацид хүн сонгоно уу.");return;}setBusy(true);try{const res=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name.trim(),answers})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Санал илгээхэд алдаа гарлаа.");setDone(true);}catch(e){setError(e instanceof Error?e.message:"Алдаа гарлаа.");}finally{setBusy(false);}}
+ if(done)return <main className="shell"><div className="success-screen"><div className="success-icon">✓</div><p className="eyebrow">САНАЛ АМЖИЛТТАЙ</p><h1>Баярлалаа! 🎉</h1><p>Таны санал амжилттай бүртгэгдлээ. Шинэ жилийн үдэш уулзацгаая!</p></div></main>;
+ return <main className="shell">
+ <header className="topbar"><div className="brand-mark">✳</div><span>OFFICE AWARDS <b>2026</b></span><span className="live-pill"><i/> САНАЛ АВЧ БАЙНА</span></header>
+ <section className="hero"><p className="eyebrow">THE YEAR-END CELEBRATION</p><h1>Шинэ жилийн<br/><em>номинаци</em></h1><p className="hero-copy">Хамт олноо хэр сайн мэдэх вэ? Номинаци бүрд хамгийн тохирох нэг хүнийг сонгоорой.</p><div className="hero-foot"><span>🎄 2026 · ХАМТ ОЛНЫ САНАЛ АСУУЛГА</span><span>01 — 06</span></div></section>
+ <section className="voter-card"><div className="section-kicker"><span>01</span> ОРОЛЦОГЧ</div><label htmlFor="voter">Таны нэр</label><input id="voter" className="field" value={name} onChange={e=>setName(e.target.value)} placeholder="Нэрээ оруулна уу"/><p className="helper">Нэг хүн зөвхөн нэг удаа санал өгөх боломжтой.</p></section>
+ <div className="progress-head"><div><span className="section-kicker">02 / НОМИНАЦИ</span><strong>{completed}<small> / {nominations.length} сонгосон</small></strong></div><div className="progress-track"><div style={{width:(completed/nominations.length*100)+"%"}}/></div></div>
+ <section className="nomination-list">{nominations.map((q,i)=>{const available=people.filter(p=>!used.has(p)||answers[i]===p);return <article className={"nomination-card "+(answers[i]?"is-complete":"")} key={q}><div className="nomination-top"><span className="nomination-number">{String(i+1).padStart(2,"0")}</span><span className="choice-state">{answers[i]?"✓ СОНГОСОН":"СОНГОЛТ ХИЙНЭ ҮҮ"}</span></div><h2>{q}</h2><div className="people-grid">{available.map(p=><label className="person-option" key={p}><input type="radio" name={"q"+i} checked={answers[i]===p} onChange={()=>{setAnswers(old=>({...old,[i]:p}));setError("");}}/><span>{p}</span><b>✓</b></label>)}</div></article>;})}</section>
+ {error&&<p className="error" role="alert">{error}</p>}
+ <section className="submit-card"><div><p className="eyebrow">ТАНЫ СОНГОЛТ</p><h2>Бүгдийг сонгосон уу?</h2><p>Саналаа илгээсний дараа өөрчлөх боломжгүй.</p></div><button disabled={busy} onClick={submit}>{busy?"Илгээж байна…":"Саналаа илгээх"} <span>→</span></button></section>
+ <footer className="footer"><span>✳ OFFICE AWARDS 2026</span><span>ЗӨВХӨН ХАМТ ОЛНЫ ХҮРЭЭНД</span></footer></main>;
 }
