@@ -6,7 +6,8 @@ const API_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.
 
 async function callPhotoFunction(method: "GET" | "POST", slug: string, body?: FormData) {
   if (!FUNCTION_URL || !API_KEY) throw new Error("Missing Supabase URL or API key");
-  const endpoint = FUNCTION_URL.replace(/\\/$/, "") + "/functions/v1/participant-photo";
+  const baseUrl = FUNCTION_URL.endsWith("/") ? FUNCTION_URL.slice(0, -1) : FUNCTION_URL;
+  const endpoint = baseUrl + "/functions/v1/participant-photo";
   const headers: Record<string, string> = { apikey: API_KEY };
   if (method === "GET") {
     const response = await fetch(endpoint + "?slug=" + encodeURIComponent(slug), { method, headers, cache: "no-store" });
