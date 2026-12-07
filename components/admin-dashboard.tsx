@@ -118,7 +118,16 @@ export default function AdminDashboard({ rows, nominations, peopleCount }: Props
         <div className="slide-winner-area">
           {previewQuestion.winner?<><PersonPhoto name={previewQuestion.winner[0]} large/><div className="slide-winner-copy"><span>🏆 ХАМГИЙН ИХ САНАЛ АВСАН</span><strong>{previewQuestion.winner[0]}</strong><small>{previewQuestion.winner[1]} санал · {Math.round(previewQuestion.winner[1]/previewQuestion.total*100)}%</small></div></>:<div className="slide-no-votes">Одоогоор санал ирээгүй байна</div>}
         </div>
-        <div className="slide-all-results">{previewQuestion.entries.map(([name,count],i)=><div key={name}><PersonPhoto name={name}/><span>{name}</span><b>{count}</b><i><em style={{width:`${previewQuestion.total?count/previewQuestion.total*100:0}%`,background:COLORS[i%COLORS.length]}}/></i></div>)}</div>
+        <div className="slide-chart-section">
+          <div className="slide-all-results">{previewQuestion.entries.map(([name,count],i)=><div key={name}><PersonPhoto name={name}/><span>{name}</span><b>{count}</b><i><em style={{width:`${previewQuestion.total?count/previewQuestion.total*100:0}%`,background:COLORS[i%COLORS.length]}}/></i></div>)}</div>
+          <div className="slide-pie-wrap">
+            {previewQuestion.total>0?<svg viewBox="0 0 240 240" role="img" aria-label="Саналын хуваарилалтын тойрог диаграм">
+              {(()=>{let angle=-Math.PI/2;return previewQuestion.entries.map(([name,count],i)=>{const slice=count/previewQuestion.total*Math.PI*2;const x1=120+104*Math.cos(angle),y1=120+104*Math.sin(angle);angle+=slice;const x2=120+104*Math.cos(angle),y2=120+104*Math.sin(angle);const large=slice>Math.PI?1:0;return <path key={name} d={`M 120 120 L ${x1} ${y1} A 104 104 0 ${large} 1 ${x2} ${y2} Z`} fill={COLORS[i%COLORS.length]} stroke="#173e32" strokeWidth="2"/>;});})()}
+              <circle cx="120" cy="120" r="55" fill="#173e32"/><text x="120" y="112" textAnchor="middle" fontSize="12" fill="#d9bd83">НИЙТ</text><text x="120" y="140" textAnchor="middle" fontSize="27" fontWeight="700" fill="#fff">{previewQuestion.total}</text>
+            </svg>:<div className="slide-pie-empty">Санал алга</div>}
+            <span>САНАЛЫН ХУВААРИЛАЛТ</span>
+          </div>
+        </div>
         <button className="slide-save" onClick={savePreviewSlide}>↓ Энэ слайдыг зураг болгох</button>
       </div>}
       {slide===totalSlides-1&&<div className="slideshow-thanks"><div className="slide-star">✳</div><p>SUPERNOVA AWARDS · 2026</p><h1>Баярлалаа!</h1><span>ШИНЭ ЖИЛИЙН БАЯРЫН МЭНД ХҮРГЭЕ</span><div className="cover-line"/></div>}
