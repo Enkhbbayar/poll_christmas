@@ -66,18 +66,6 @@ export default function AdminDashboard({ rows, nominations, peopleCount }: Props
     const link=document.createElement("a");link.download=`supernova-question-${active+1}.png`;link.href=canvas.toDataURL("image/png");link.click();
   }
 
-  function savePreviewSlide(){
-    if(!previewQuestion)return;
-    const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=900;
-    const ctx=canvas.getContext("2d");if(!ctx)return;
-    ctx.fillStyle="#102f27";ctx.fillRect(0,0,1200,900);
-    ctx.fillStyle="#d9bd83";ctx.font="bold 26px Arial";ctx.fillText("SUPERNOVA AWARDS 2026",80,90);
-    ctx.fillStyle="#fff";ctx.font="bold 48px Arial";ctx.fillText(previewQuestion.question,80,180,1040);
-    ctx.fillStyle="#e6dfd0";ctx.font="28px Arial";ctx.fillText("Хамгийн олон санал авсан нь",80,260);
-    if(previewQuestion.winner){ctx.fillStyle="#e0bd7c";ctx.font="bold 72px Arial";ctx.fillText(previewQuestion.winner[0],80,390);ctx.fillStyle="#fff";ctx.font="32px Arial";ctx.fillText(`${previewQuestion.winner[1]} санал · ${Math.round(previewQuestion.winner[1]/previewQuestion.total*100)}%`,80,455);}
-    previewQuestion.entries.forEach(([name,count],i)=>{const y=550+i*48;ctx.fillStyle=COLORS[i%COLORS.length];ctx.fillRect(80,y-22,20,20);ctx.fillStyle="#fff";ctx.font="24px Arial";ctx.fillText(name,120,y);ctx.fillText(String(count)+" санал",500,y);});
-    const link=document.createElement("a");link.download=`supernova-slide-${previewIndex+1}.png`;link.href=canvas.toDataURL("image/png");link.click();
-  }
 
   return <>
   <div className="admin-dashboard">
@@ -128,7 +116,6 @@ export default function AdminDashboard({ rows, nominations, peopleCount }: Props
             <span>САНАЛЫН ХУВААРИЛАЛТ</span>
           </div>
         </div>
-        <button className="slide-save" onClick={savePreviewSlide}>↓ Энэ слайдыг зураг болгох</button>
       </div>}
       {slide===totalSlides-1&&<div className="slideshow-thanks"><div className="slide-star">✳</div><p>SUPERNOVA AWARDS · 2026</p><h1>Баярлалаа!</h1><span>ШИНЭ ЖИЛИЙН БАЯРЫН МЭНД ХҮРГЭЕ</span><div className="cover-line"/></div>}
     </div>
