@@ -19,7 +19,7 @@ export async function POST(req:Request){
   if(error)throw error;
   const {data}=storage.getPublicUrl(path);
   return NextResponse.json({ok:true,url:data.publicUrl+"?v="+Date.now()});
- }catch(error){console.error("Participant photo upload:",error);return NextResponse.json({error:"Зураг хадгалахад алдаа гарлаа."},{status:500});}
+ }catch(error){console.error("Participant photo upload:",error);const detail=error instanceof Error?error.message:"Unknown storage error";return NextResponse.json({error:"Зураг хадгалахад алдаа гарлаа: "+detail},{status:500});}
 }
 export async function GET(req:Request){
  try{
