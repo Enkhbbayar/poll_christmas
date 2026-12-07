@@ -21,22 +21,14 @@ export default function VoteForm({person,slug}:{person:string;slug:string}) {
    } catch(e) {setError(e instanceof Error?e.message:"Алдаа гарлаа.");}
    finally {setBusy(false);}
  }
- if(done)return <main><div className="hero"><h1>Баярлалаа, {person}! 🎉</h1><p>Таны санал амжилттай бүртгэгдлээ.</p></div></main>;
- return <main>
-   <div className="hero">
-     <h1>✳ SUPERNOVA AWARDS 2026</h1>
-     <h2>Сайн байна уу, {person}!</h2>
-     <p>Номинаци бүрд хамгийн тохирох нэг хүнийг сонгоорой. Нэг хүнийг хоёр удаа сонгох боломжгүй.</p>
-   </div>
-   <section className="panel"><div className="row"><strong>Таны санал</strong><span className="small">{completed} / {nominations.length} сонгосон</span></div></section>
-   {nominations.map((q,i)=>{
-     const available=people.filter(p=>!used.has(p)||answers[i]===p);
-     return <section className="panel" key={q}>
-       <div className="row"><strong>{i+1}. {q}</strong><span className="small">{answers[i]?"Сонгосон":"Сонгоогүй"}</span></div>
-       <div className="people-grid">{available.map(p=><label className="option" key={p}><input type="radio" name={"q"+i} checked={answers[i]===p} onChange={()=>{setAnswers(old=>({...old,[i]:p}));setError("");}}/>{p}</label>)}</div>
-     </section>;
-   })}
+ if(done)return <main className="shell"><div className="success-screen"><div className="success-icon">✓</div><p className="eyebrow">САНАЛ АМЖИЛТТАЙ</p><h1>Баярлалаа, {person}! 🎉</h1><p>Таны санал амжилттай бүртгэгдлээ. Шинэ жилийн үдэш уулзацгаая!</p></div></main>;
+ return <main className="shell">
+   <header className="topbar"><div className="brand-mark">✳</div><span>SUPERNOVA AWARDS <b>2026</b></span><span className="live-pill"><i/> САНАЛ АВЧ БАЙНА</span></header>
+   <section className="hero"><p className="eyebrow">THE YEAR-END CELEBRATION</p><h1>Шинэ жилийн<br/><em>номинаци</em></h1><h2 className="welcome">Сайн байна уу, {person}!</h2><p className="hero-copy">Номинаци бүрд хамгийн тохирох нэг хүний нэрийг сонгоорой. Нэг хүнийг хоёр удаа сонгох боломжгүй.</p><div className="hero-foot"><span>🎄 2026 · ХАМТ ОЛНЫ САНАЛ АСУУЛГА</span><span>01 — 06</span></div></section>
+   <div className="progress-head"><div><span className="section-kicker">НОМИНАЦИ</span><strong>{completed}<small> / {nominations.length} сонгосон</small></strong></div><div className="progress-track"><div style={{width:(completed/nominations.length*100)+"%"}}/></div></div>
+   <section className="nomination-list">{nominations.map((q,i)=>{const available=people.filter(p=>!used.has(p)||answers[i]===p);return <article className={"nomination-card "+(answers[i]?"is-complete":"")} key={q}><div className="nomination-top"><span className="nomination-number">{String(i+1).padStart(2,"0")}</span><span className="choice-state">{answers[i]?"✓ СОНГОСОН":"СОНГОЛТ ХИЙНЭ ҮҮ"}</span></div><h2>{q}</h2><div className="people-grid">{available.map(p=><label className="person-option" key={p}><input type="radio" name={"q"+i} checked={answers[i]===p} onChange={()=>{setAnswers(old=>({...old,[i]:p}));setError("");}}/><span>{p}</span><b>✓</b></label>)}</div></article>;})}</section>
    {error&&<p className="error" role="alert">{error}</p>}
-   <button disabled={busy} onClick={submit}>{busy?"Илгээж байна…":"Саналаа илгээх"}</button>
+   <section className="submit-card"><div><p className="eyebrow">ТАНЫ СОНГОЛТ</p><h2>Бүгдийг сонгосон уу?</h2><p>Саналаа илгээсний дараа өөрчлөх боломжгүй.</p></div><button disabled={busy} onClick={submit}>{busy?"Илгээж байна…":"Саналаа илгээх"} <span>→</span></button></section>
+   <footer className="footer"><span>✳ SUPERNOVA AWARDS 2026</span><span>ЗӨВХӨН ХАМТ ОЛНЫ ХҮРЭЭНД</span></footer>
  </main>;
 }
