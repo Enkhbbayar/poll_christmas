@@ -46,6 +46,6 @@ export async function GET(req: Request) {
     return NextResponse.json(await callPhotoFunction("GET", slug));
   } catch (error) {
     console.error("Participant photo read:", error);
-    return NextResponse.json({ error: "Зураг уншихад алдаа гарлаа." }, { status: 500 });
+    return NextResponse.json({ error: "Зураг уншихад алдаа гарлаа.", detail: error instanceof Error ? error.message : String(error) }, { status: 500 });
   }
 }
