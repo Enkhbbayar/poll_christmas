@@ -29,6 +29,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
   const [preview, setPreview] = useState(false);
   const [guessPreview, setGuessPreview] = useState(false);
   const [guessSlide, setGuessSlide] = useState(0);
+  const [guessOrder, setGuessOrder] = useState<string[]>([]);
   const [slide, setSlide] = useState(0);
   const touchStart = useRef<number | null>(null);
   const data = useMemo(() => nominations.map((question, index) => {
@@ -40,7 +41,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
   const current = data[active];
   const turnout = peopleCount ? Math.round(rows.length / peopleCount * 100) : 0;
   const totalSlides = nominations.length + 2;
-  const guessPeople = Object.keys(PEOPLE);
+  const guessPeople = guessOrder;
   const guessTotalSlides = guessPeople.length * 2;
   const previewIndex = slide - 1;
   const previewQuestion = previewIndex >= 0 && previewIndex < nominations.length ? data[previewIndex] : null;
@@ -48,7 +49,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
   function change(next: number) { setActive((next + nominations.length) % nominations.length); }
   function changeSlide(next:number){setSlide(Math.max(0,Math.min(totalSlides-1,next)));}
   function openPreview(){setSlide(0);setPreview(true);}
-  function openGuessPreview(){setGuessSlide(0);setGuessPreview(true);}
+  function openGuessPreview(){const withPhotos=Object.keys(PEOPLE).filter(name=>Boolean(photoUrls[name]));const shuffled=[...withPhotos].sort(()=>Math.random()-0.5);setGuessOrder(shuffled);setGuessSlide(0);setGuessPreview(true);}
   function changeGuessSlide(next:number){setGuessSlide(Math.max(0,Math.min(guessTotalSlides-1,next)));}
   useEffect(()=>{
     if(!preview && !guessPreview)return;
@@ -105,13 +106,13 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
     <button className="slideshow-close" onClick={()=>setGuessPreview(false)} aria-label="Таах тоглоом хаах">×</button>
     <div className="slideshow-counter">{guessSlide+1} / {guessTotalSlides}</div>
     <div className="slideshow-stage guess-stage" onTouchStart={e=>{touchStart.current=e.touches[0].clientX;}} onTouchEnd={e=>{if(touchStart.current===null)return;const delta=e.changedTouches[0].clientX-touchStart.current;if(Math.abs(delta)>45)changeGuessSlide(guessSlide+(delta<0?1:-1));touchStart.current=null;}}>
-      {(()=>{const personName=guessPeople[Math.floor(guessSlide/2)];const reveal=guessSlide%2===1;const person=PEOPLE[personName];const photo=photoUrls[personName]||person.photo;return <div className="guess-photo-page">
+      {guessPeople.length===0?<div className="guess-photo-page"><div className="guess-photo-caption"><h1>Зураг оруулаагүй байна</h1><p>Хүүхэд насны зурагтай оролцогч алга байна.</p></div></div>:(()=>{const personName=guessPeople[Math.floor(guessSlide/2)];const reveal=guessSlide%2===1;const photo=photoUrls[personName];return <div className="guess-photo-page">
         <div className="guess-photo-heading">SUPERNOVA AWARDS · 2026</div>
         <div className="guess-photo-frame">{photo?<img src={photo} alt={reveal?personName:"Хүүхэд насны нууц зураг"} />:<div className="guess-no-photo">Зураг оруулаагүй байна</div>}</div>
         <div className="guess-photo-caption">{reveal?<><span>ЭНЭ ХЭН БЭ?</span><h1>{personName}</h1></>:<><span>ХҮҮХЭД НАСНЫ ЗУРАГ</span><h1>Энэ хэн бэ?</h1><p>Таагаарай!</p></>}</div>
       </div>;})()}
     </div>
-    <div className="slideshow-controls"><button onClick={()=>changeGuessSlide(guessSlide-1)} disabled={guessSlide===0}>← Өмнөх</button><div className="slideshow-dots">{guessPeople.map((name,i)=><button key={name} onClick={()=>changeGuessSlide(i*2)} className={Math.floor(guessSlide/2)===i?"active":""} aria-label={name}/>)}</div><button onClick={()=>changeGuessSlide(guessSlide+1)} disabled={guessSlide===guessTotalSlides-1}>Дараах →</button></div>
+    <div className="slideshow-controls"><button onClick={()=>changeGuessSlide(guessSlide-1)} disabled={guessSlide===0}>← Өмнөх</button><div className="slideshow-dots">{guessPeople.map((name,i)=><button key={name} onClick={()=>changeGuessSlide(i*2)} className={Math.floor(guessSlide/2)===i?"active":""} aria-label={"Оролцогч "+(i+1)}/>)}</div><button onClick={()=>changeGuessSlide(guessSlide+1)} disabled={guessSlide===guessTotalSlides-1}>Дараах →</button></div>
     <p className="slideshow-hint">Эхлээд зургийг таагаад, дараагийн хуудсаар нэрийг нь харна · ESC дарж хаана</p>
   </div>}
   {preview&&<div className="slideshow-overlay" role="dialog" aria-modal="true" aria-label="Supernova Awards slideshow">
