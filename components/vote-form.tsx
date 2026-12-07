@@ -43,7 +43,7 @@ export default function VoteForm({person,slug}:{person:string;slug:string}) {
    <section className="hero"><p className="eyebrow">THE YEAR-END CELEBRATION</p><h1>Шинэ жилийн<br/><em>номинаци</em></h1><h2 className="welcome">Сайн байна уу, {person}!</h2><p className="hero-copy">Номинаци бүрд хамгийн тохирох нэг хүний нэрийг сонгоорой. Нэг хүнийг хоёр удаа сонгох боломжгүй.</p><div className="hero-foot"><span>🎄 2026 · ХАМТ ОЛНЫ САНАЛ АСУУЛГА</span><span>01 — 06</span></div></section>
    <section className="my-photo-upload">
     <div className="my-photo-preview">{photoUrl?<img src={photoUrl} alt={person}/>:<span>{person.slice(0,1)}</span>}</div>
-    <div className="my-photo-copy"><strong>Өөрийн зургаа оруулах</strong><p>Таны зураг шинэ жилийн preview слайд дээр харагдана.</p>
+    <div className="my-photo-copy"><strong>Өөрийн зургаа оруулах</strong><p>Өөрийн хүүхэд насны зургаа оруулна уу.</p>
      <label className="my-photo-button">{photoBusy?"Хадгалж байна…":photoUrl?"Зургаа солих":"Зураг upload хийх"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={photoBusy} onChange={e=>uploadMyPhoto(e.target.files?.[0])}/></label>
      {photoMessage&&<small role="status">{photoMessage}</small>}<small>JPG, PNG, WebP · 5MB хүртэл</small>
     </div>
