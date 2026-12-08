@@ -2,28 +2,13 @@
 
 import { useMemo, useRef, useState, useEffect } from "react";
 import { people } from "@/lib/data";
-
-type VoteRow = { voter_name: string; created_at: string; answers: string[] };
-type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
-
-const COLORS = ["#F4B942", "#F07862", "#5DADE2", "#A78BFA", "#E879A8", "#55C6B0"];
-const PEOPLE: Record<string,{photo:string;initial:string}> = Object.fromEntries(people.map(name => [name, { photo: "", initial: name.slice(0,1).toUpperCase() }]));se client";
-
-import { useMemo, useRef, useState, useEffect } from "react";
 import { people } from "@/lib/data";
 
 type VoteRow = { voter_name: string; created_at: string; answers: string[] };
 type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
 
 const COLORS = ["#F4B942", "#F07862", "#5DADE2", "#A78BFA", "#E879A8", "#55C6B0"];
-const PEOPLE: Record<string,{photo:string;initial:string}> = {
-  "Бат": {photo:"/people/bat.jpg",initial:"Б"},
-  "Болд": {photo:"/people/bold.jpg",initial:"Б"},
-  "Дорж": {photo:"/people/dorj.jpg",initial:"Д"},
-  "Сүх": {photo:"/people/sukh.jpg",initial:"С"},
-  "Ганаа": {photo:"/people/ganaa.jpg",initial:"Г"},
-  "Мөнхөө": {photo:"/people/munkhuu.jpg",initial:"М"}
-};
+const PEOPLE: Record<string,{photo:string;initial:string}> = Object.fromEntries(people.map(name => [name, { photo: "", initial: name.slice(0,1).toUpperCase() }]));
 
 function PersonPhoto({name,large=false,photoUrls}:{name:string;large?:boolean;photoUrls:Record<string,string>}) {
   const [failed,setFailed]=useState(false);
