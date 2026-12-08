@@ -58,8 +58,17 @@ export async function GET(req: Request) {
     const slug = new URL(req.url).searchParams.get("slug")?.toLowerCase() || "";
     if (!personBySlug[slug]) return NextResponse.json({ error: "Хувийн линк буруу байна." }, { status: 400 });
     try {
-      const result = await cloudinary.api.resource("supernova-people/" + slug, { resource_type: "image" });
-      return NextResponse.json({ url: result.secure_url });
+      try {
+        const result = await cloudinary.api.resource("supernova-people/" + slug, { resource_type: "image" });
+        return NextResponse.json({ url: result.secure_url });
+      } catch (legacyError) {
+        // Keep previously uploaded Zoljargal photo available after correcting the slug typo.
+        if (slug === "zoljargal") {
+          const legacy = await cloudinary.api.resource("supernova-people/zoljaral", { resource_type: "image" });
+          return NextResponse.json({ url: legacy.secure_url });
+        }
+        throw legacyError;
+      }
     } catch (error) {
       const cloudError = error as { http_code?: number; error?: { http_code?: number } };
       if (cloudError.http_code === 404 || cloudError.error?.http_code === 404) return NextResponse.json({ url: null });
