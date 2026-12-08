@@ -312,3 +312,19 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;bor
 @keyframes statusPulse{50%{opacity:.45;box-shadow:0 0 3px #9bce9b}}
 @media(max-width:540px){.welcome-shell{padding:18px 16px 17px}.welcome-status{font-size:7px;padding:8px}.welcome-brand{font-size:11px;letter-spacing:1.3px}.welcome-brand>span{width:34px;height:34px}.welcome-content{padding:62px 0 34px}.welcome-content h1{font-size:clamp(53px,14vw,74px)}.welcome-description{font-size:12px;margin:20px auto 27px}.welcome-picker{padding:19px 16px}.welcome-bottom{margin-top:35px;font-size:7px;letter-spacing:1px}.sparkle-a{right:2%;top:10%}.sparkle-b{left:0;bottom:19%}.welcome-footer{font-size:7px;letter-spacing:.8px}}
 @media(prefers-reduced-motion:reduce){.welcome-content,.welcome-picker,.welcome-sparkle,.welcome-orbit,.welcome-status i{animation:none!important}}
+
+
+/* Maximize childhood photos for a large-screen room preview */
+.guess-overlay{padding:8px 14px!important}
+.guess-stage{width:100%;max-width:1600px;height:auto;min-height:0;flex:1;max-height:calc(100dvh - 112px)}
+.guess-photo-page{padding:8px;gap:6px;border-radius:10px}
+.guess-photo-frame{width:100%;flex:1;min-height:0}
+.guess-photo-frame img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+.guess-photo-caption h1{font-size:clamp(34px,5vw,68px)}
+@media(max-width:700px){
+ .guess-overlay{padding:8px!important}
+ .guess-stage{width:100%;height:auto;max-height:calc(100dvh - 120px);min-height:0}
+ .guess-photo-page{padding:6px;gap:5px}
+ .guess-photo-frame{min-height:0}
+ .guess-photo-frame img{width:100%;height:100%;object-fit:contain}
+}
