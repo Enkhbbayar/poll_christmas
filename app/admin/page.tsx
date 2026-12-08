@@ -22,6 +22,7 @@ export default async function Admin({searchParams}:{searchParams:Promise<{key?:s
   for(const photo of photos.resources||[]){
    const slug=String(photo.public_id).split("/").pop()?.split(".")[0];
    if(slug&&slugToName[slug])photoUrls[slugToName[slug]]=photo.secure_url;
+   else if(slug==="zoljaral")photoUrls["Zoljargal"]=photo.secure_url;
   }
  } catch(e) {console.error("Admin results error:",e);error="Үр дүн уншихад алдаа гарлаа. Тохиргоог шалгана уу.";}
  return <main className="admin-shell">
