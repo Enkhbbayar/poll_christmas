@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { people } from "@/lib/data";
 
-type VoteRow = { voter_name: string; created_at: string; answers: string[] };
+type VoteRow = { answers: string[] };
 type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
 
 const COLORS = ["#F4B942", "#F07862", "#5DADE2", "#A78BFA", "#E879A8", "#55C6B0"];
@@ -95,7 +95,6 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
     </section>
     <div className="admin-navigation"><button onClick={()=>change(active-1)}>← Өмнөх</button><div className="admin-dots">{nominations.map((q,i)=><button key={q} onClick={()=>change(i)} aria-label={`${i+1}-р асуулт`} className={i===active?"selected":""}/>)}</div><button onClick={()=>change(active+1)}>Дараах →</button></div>
     <p className="admin-swipe-hint">← Асуултуудын хооронд swipe хийж шилжинэ →</p>
-    <section className="panel admin-voters"><h3>Санал өгсөн оролцогчид</h3><div className="admin-voter-list">{rows.map((r,i)=><div key={i}><span>{r.voter_name}</span><small>{new Date(r.created_at).toLocaleString("mn-MN")}</small></div>)}</div></section>
   </div>
 
   {guessPreview&&<div className="slideshow-overlay guess-overlay" role="dialog" aria-modal="true" aria-label="Хүүхэд насны зургийг таах">
