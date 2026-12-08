@@ -30,7 +30,9 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
     const counts: Record<string, number> = {};
     rows.forEach(row => { const name = row.answers?.[index]; if (name) counts[name] = (counts[name] || 0) + 1; });
     const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]);
-    return { question, entries, total: entries.reduce((sum, item) => sum + item[1], 0), winner: entries[0] };
+    const total = entries.reduce((sum, item) => sum + item[1], 0);
+    const winners = entries.length ? entries.filter(([, count]) => count === entries[0][1]) : [];
+    return { question, entries, total, winners };
   }), [rows, nominations]);
   const current = data[active];
   const turnout = peopleCount ? Math.round(rows.length / peopleCount * 100) : 0;
@@ -88,7 +90,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
       <div className="admin-legend"><h3>Саналын хуваарилалт</h3>
         {current.entries.map(([name,count],i)=><div className="admin-legend-row" key={name}><i style={{background:COLORS[i%COLORS.length]}}/><span>{name}</span><b>{count} <small>({current.total?Math.round(count/current.total*100):0}%)</small></b></div>)}
         {!current.entries.length&&<p className="small">Санал ирээгүй байна.</p>}
-        {current.winner&&<div className="admin-winner"><span>🏆 ХАМГИЙН ИХ САНАЛ АВСАН</span><strong>{current.winner[0]}</strong><small>{current.winner[1]} санал · {Math.round(current.winner[1]/current.total*100)}%</small></div>}
+        {current.winners.length>0&&<div className="admin-winner"><span>🏆 {current.winners.length>1?"ТЭНЦСЭН ЯЛАГЧИД":"ХАМГИЙН ИХ САНАЛ АВСАН"}</span>{current.winners.map(([name,count])=><strong key={name}>{name}</strong>)}<small>{current.winners[0][1]} санал · {Math.round(current.winners[0][1]/current.total*100)}%</small></div>}
       </div>
     </section>
     <div className="admin-navigation"><button onClick={()=>change(active-1)}>← Өмнөх</button><div className="admin-dots">{nominations.map((q,i)=><button key={q} onClick={()=>change(i)} aria-label={`${i+1}-р асуулт`} className={i===active?"selected":""}/>)}</div><button onClick={()=>change(active+1)}>Дараах →</button></div>
@@ -119,7 +121,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
         <p className="slide-number">НОМИНАЦИ {String(previewIndex+1).padStart(2,"0")} / {nominations.length}</p>
         <h1>{previewQuestion.question}</h1>
         <div className="slide-winner-area">
-          {previewQuestion.winner?<><PersonPhoto name={previewQuestion.winner[0]} large photoUrls={photoUrls}/><div className="slide-winner-copy"><span>🏆 ХАМГИЙН ИХ САНАЛ АВСАН</span><strong>{previewQuestion.winner[0]}</strong><small>{previewQuestion.winner[1]} санал · {Math.round(previewQuestion.winner[1]/previewQuestion.total*100)}%</small></div></>:<div className="slide-no-votes">Одоогоор санал ирээгүй байна</div>}
+          {previewQuestion.winners.length>0?<><div className="slide-winner-people">{previewQuestion.winners.map(([name])=><PersonPhoto key={name} name={name} large photoUrls={photoUrls}/>)}</div><div className="slide-winner-copy"><span>🏆 {previewQuestion.winners.length>1?"ТЭНЦСЭН ЯЛАГЧИД":"ХАМГИЙН ИХ САНАЛ АВСАН"}</span>{previewQuestion.winners.map(([name])=><strong key={name}>{name}</strong>)}<small>{previewQuestion.winners[0][1]} санал · {Math.round(previewQuestion.winners[0][1]/previewQuestion.total*100)}%</small></div></>:<div className="slide-no-votes">Одоогоор санал ирээгүй байна</div>}
         </div>
         <div className="slide-chart-section">
           <div className="slide-pie-wrap">
