@@ -1,6 +1,16 @@
 "use client";
 
 import { useMemo, useRef, useState, useEffect } from "react";
+import { people } from "@/lib/data";
+
+type VoteRow = { voter_name: string; created_at: string; answers: string[] };
+type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
+
+const COLORS = ["#F4B942", "#F07862", "#5DADE2", "#A78BFA", "#E879A8", "#55C6B0"];
+const PEOPLE: Record<string,{photo:string;initial:string}> = Object.fromEntries(people.map(name => [name, { photo: "", initial: name.slice(0,1).toUpperCase() }]));se client";
+
+import { useMemo, useRef, useState, useEffect } from "react";
+import { people } from "@/lib/data";
 
 type VoteRow = { voter_name: string; created_at: string; answers: string[] };
 type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
@@ -49,7 +59,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
   function change(next: number) { setActive((next + nominations.length) % nominations.length); }
   function changeSlide(next:number){setSlide(Math.max(0,Math.min(totalSlides-1,next)));}
   function openPreview(){setSlide(0);setPreview(true);}
-  function openGuessPreview(){const withPhotos=Object.keys(PEOPLE).filter(name=>Boolean(photoUrls[name]));const shuffled=[...withPhotos].sort(()=>Math.random()-0.5);setGuessOrder(shuffled);setGuessSlide(0);setGuessPreview(true);}
+  function openGuessPreview(){const withPhotos=people.filter(name=>Boolean(photoUrls[name]));const shuffled=[...withPhotos].sort(()=>Math.random()-0.5);setGuessOrder(shuffled);setGuessSlide(0);setGuessPreview(true);}
   function changeGuessSlide(next:number){setGuessSlide(Math.max(0,Math.min(guessTotalSlides-1,next)));}
   useEffect(()=>{
     if(!preview && !guessPreview)return;
@@ -122,7 +132,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
       {slide===0&&<div className="slideshow-cover"><div className="slide-star">✳</div><p>THE YEAR-END CELEBRATION</p><h1>SUPERNOVA<br/><em>AWARDS</em></h1><span>2026 · ШИНЭ ЖИЛИЙН НОМИНАЦИ</span><div className="cover-line"/></div>}
       {previewQuestion&&<div className="slideshow-question">
         <div className="slide-topline">SUPERNOVA AWARDS <span>2026</span></div>
-        <p className="slide-number">НОМИНАЦИ {String(previewIndex+1).padStart(2,"0")} / 06</p>
+        <p className="slide-number">НОМИНАЦИ {String(previewIndex+1).padStart(2,"0")} / {nominations.length}</p>
         <h1>{previewQuestion.question}</h1>
         <div className="slide-winner-area">
           {previewQuestion.winner?<><PersonPhoto name={previewQuestion.winner[0]} large photoUrls={photoUrls}/><div className="slide-winner-copy"><span>🏆 ХАМГИЙН ИХ САНАЛ АВСАН</span><strong>{previewQuestion.winner[0]}</strong><small>{previewQuestion.winner[1]} санал · {Math.round(previewQuestion.winner[1]/previewQuestion.total*100)}%</small></div></>:<div className="slide-no-votes">Одоогоор санал ирээгүй байна</div>}
