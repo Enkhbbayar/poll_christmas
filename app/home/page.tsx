@@ -2,11 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { people } from "@/lib/data";
-
-function displayName(slug: string) {
-  return slug.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
-}
+import { personBySlug } from "@/lib/data";
 
 export default function HomePicker() {
   const router = useRouter();
@@ -32,7 +28,7 @@ export default function HomePicker() {
           <div className="welcome-select-wrap">
             <select id="voter-name" value={selected} onChange={event => setSelected(event.target.value)}>
               <option value="">Нэрээ сонгох...</option>
-              {people.map(person => <option key={person} value={person}>{displayName(person)}</option>)}
+              {Object.entries(personBySlug).map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
             </select>
             <span>⌄</span>
           </div>
