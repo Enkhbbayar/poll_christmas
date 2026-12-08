@@ -40,10 +40,20 @@ export async function POST(req: Request) {
     const file = form.get("photo");
     if (!personBySlug[slug]) return NextResponse.json({ error: "Хувийн линк буруу байна." }, { status: 400 });
     if (!(file instanceof File)) return NextResponse.json({ error: "Зураг сонгоно уу." }, { status: 400 });
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowed.includes(file.type)) return NextResponse.json({ error: "JPG, PNG эсвэл WebP зураг сонгоно уу." }, { status: 400 });
-    if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: "Зургийн хэмжээ 5MB-аас бага байх ёстой." }, { status: 400 });
+    if (file.size > 15 * 1024 * 1024) return NextResponse.json({ error: "Зургийн хэмжээ 15MB-аас бага байх ёстой." }, { status: 400 });
     const buffer = Buffer.from(await file.arrayBuffer());
+    // Validate the real image signature instead of trusting browser MIME metadata.
+    const isJpeg = buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    const isPng = buffer.length > 8 && buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+    const isWebp = buffer.length > 12 && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP";
+    const isGif = buffer.length > 6 && ["GIF87a", "GIF89a"].includes(buffer.toString("ascii", 0, 6));
+    const isIsoBmff = buffer.length > 12 && buffer.toString("ascii", 4, 8) === "ftyp";
+    const brand = isIsoBmff ? buffer.toString("ascii", 8, 12) : "";
+    const isAvif = ["avif", "avis"].includes(brand);
+    const isHeic = ["heic", "heix", "hevc", "hevx", "mif1", "msf1"].includes(brand);
+    if (!(isJpeg || isPng || isWebp || isGif || isAvif || isHeic)) {
+      return NextResponse.json({ error: "Зургийн формат танигдсангүй. JPG, PNG, WebP эсвэл HEIC зураг сонгоно уу." }, { status: 415 });
+    }
     const result = await uploadBuffer(buffer, slug);
     return NextResponse.json({ url: result.secure_url });
   } catch (error) {
