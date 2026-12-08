@@ -1,28 +1,32 @@
 export const people = [
-  "zoljaral",
-  "uyanga",
-  "turmunkh",
-  "turbold",
-  "oyuntungalag",
-  "munkhtaivan",
-  "munkhbileg",
-  "munkh-erdene",
-  "lkhagvajargal",
-  "khuslen",
-  "khulan",
-  "enkhbayar",
-  "davgatseren",
-  "byambatsooj",
-  "buyantogtokh",
-  "bukhbileg",
-  "bilguunzaya",
-  "bilegt",
-  "bayartsetseg",
-  "bayartogtokh",
-  "temuujin",
-  "enkhtuwshin"
+  "Zoljargal",
+  "Uyanga",
+  "Turmunkh",
+  "Turbold",
+  "Oyuntungalag",
+  "Munkhtaivan",
+  "Munkhbileg",
+  "Munkh Erdene",
+  "Lkhagvajargal",
+  "Khuslen",
+  "Khulan",
+  "Enkhbayar",
+  "Davgatseren",
+  "Byambatsooj",
+  "Buyantogtokh",
+  "Bukhbileg",
+  "Bilguunzaya",
+  "Bilegt",
+  "Bayartsetseg",
+  "Bayartogtokh",
+  "Temuujin",
+  "Enkhtuwshin"
 ];
-export const personBySlug: Record<string,string> = Object.fromEntries(people.map(name => [name, name]));
+
+export const personBySlug: Record<string,string> = Object.fromEntries(
+  people.map(name => [name.toLowerCase().replace(/ /g, "-"), name])
+);
+
 export const nominations = [
   "Хэн хамгийн стильтэй хувцасладаг вэ?",
   "Хэн хамгийн олон crush-тэй вэ?",
