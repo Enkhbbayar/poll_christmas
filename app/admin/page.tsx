@@ -1,6 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nominations, people } from "@/lib/data";
+import { nominations, people, personBySlug } from "@/lib/data";
 import AdminDashboard from "@/components/admin-dashboard";
 export const dynamic="force-dynamic";
 
@@ -18,7 +18,7 @@ export default async function Admin({searchParams}:{searchParams:Promise<{key?:s
   if(!process.env.CLOUDINARY_URL) throw new Error("Cloudinary тохиргоо олдсонгүй.");
   cloudinary.config({secure:true});
   const photos=await cloudinary.api.resources({type:"upload",prefix:"supernova-people/",max_results:100});
-  const slugToName:Record<string,string>={bat:"Бат",bold:"Болд",dorj:"Дорж",sukh:"Сүх",ganaa:"Ганаа",munkhuu:"Мөнхөө"};
+  const slugToName=personBySlug;
   for(const photo of photos.resources||[]){
    const slug=String(photo.public_id).split("/").pop()?.split(".")[0];
    if(slug&&slugToName[slug])photoUrls[slugToName[slug]]=photo.secure_url;
