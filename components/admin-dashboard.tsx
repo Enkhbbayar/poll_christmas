@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState, useEffect } from "react";
 import { people } from "@/lib/data";
-import { people } from "@/lib/data";
 
 type VoteRow = { voter_name: string; created_at: string; answers: string[] };
 type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
