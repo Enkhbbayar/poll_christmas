@@ -15,14 +15,39 @@ export default function VoteForm({person,slug}:{person:string;slug:string}) {
  const completed=Object.keys(answers).length;
  async function uploadMyPhoto(file?:File){
   if(!file)return;
-  if(file.size>5242880){setPhotoMessage("Зураг 5MB-аас бага байх ёстой.");return;}
+  if(file.size>15*1024*1024){setPhotoMessage("Зургийн хэмжээ 15MB-аас бага байх ёстой.");return;}
+  if(file.type && !file.type.startsWith("image/")){setPhotoMessage("Зургийн файл сонгоно уу.");return;}
   setPhotoBusy(true);setPhotoMessage("");
   try{
-   const form=new FormData();form.append("photo",file);form.append("slug",slug);
+   let uploadFile=file;
+   // Re-encode browser-decodable formats to a clean JPEG to avoid malformed
+   // metadata/HEIC variants that some browsers and image processors reject.
+   try{
+    const bitmap=await createImageBitmap(file);
+    const maxSide=2400;
+    const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext("2d");
+    if(!context)throw new Error("Зураг боловсруулах боломжгүй байна.");
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    bitmap.close();
+    const blob=await new Promise<Blob>((resolve,reject)=>{
+      canvas.toBlob(value=>value?resolve(value):reject(new Error("Зургийг хөрвүүлж чадсангүй.")),"image/jpeg",0.88);
+    });
+    uploadFile=new File([blob],(file.name.replace(/\\.[^.]+$/,"")||"photo")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+   }catch(convertError){
+    // Keep formats the browser cannot decode (for example some HEIC files);
+    // the server validates their actual file signature before uploading.
+    if(!file.type.startsWith("image/"))throw convertError;
+   }
+   if(uploadFile.size>15*1024*1024)throw new Error("Зургийн хэмжээ 15MB-аас бага байх ёстой.");
+   const form=new FormData();form.append("photo",uploadFile,"photo.jpg");form.append("slug",slug);
    const res=await fetch("/api/person-photo",{method:"POST",body:form});
    const data=await res.json();if(!res.ok)throw new Error(data.error||"Upload амжилтгүй.");
    setPhotoUrl(data.url);setPhotoMessage("Таны зураг амжилттай хадгалагдлаа.");
-  }catch(e){setPhotoMessage(e instanceof Error?e.message:"Зураг upload хийхэд алдаа гарлаа.");}
+  }catch(e){setPhotoMessage(e instanceof Error?e.message:"Зураг upload хийхэд алдаа гарлаа. JPG эсвэл PNG зураг туршаарай.");}
   finally{setPhotoBusy(false);}
  }
  async function submit(){
@@ -44,7 +69,7 @@ export default function VoteForm({person,slug}:{person:string;slug:string}) {
    <section className="my-photo-upload">
     <div className="my-photo-preview">{photoUrl?<img src={photoUrl} alt={person}/>:<span>{person.slice(0,1)}</span>}</div>
     <div className="my-photo-copy"><strong>Өөрийн зургаа оруулах</strong><p>Өөрийн хүүхэд насны зургаа оруулна уу.</p>
-     <label className="my-photo-button">{photoBusy?"Хадгалж байна…":photoUrl?"Зургаа солих":"Зураг upload хийх"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={photoBusy} onChange={e=>uploadMyPhoto(e.target.files?.[0])}/></label>
+     <label className="my-photo-button">{photoBusy?"Хадгалж байна…":photoUrl?"Зургаа солих":"Зураг upload хийх"}<input type="file" accept="image/*" disabled={photoBusy} onChange={e=>uploadMyPhoto(e.target.files?.[0])}/></label>
      {photoMessage&&<small role="status">{photoMessage}</small>}<small>JPG, PNG, WebP · 5MB хүртэл</small>
     </div>
    </section>
