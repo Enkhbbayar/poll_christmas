@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { people } from "@/lib/data";
 
-type VoteRow = { answers: string[] };
+type VoteRow = { voter_name: string; created_at?: string; answers: string[] };
 type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
 
 const COLORS = ["#F4B942", "#F07862", "#5DADE2", "#A78BFA", "#E879A8", "#55C6B0"];
@@ -56,18 +56,104 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
   },[preview,slide,guessPreview,guessSlide]);
 
   function saveImage() {
-    const canvas = document.createElement("canvas"); canvas.width=1200; canvas.height=900;
-    const ctx = canvas.getContext("2d"); if (!ctx) return;
-    ctx.fillStyle="#f5f3ec";ctx.fillRect(0,0,1200,900);ctx.fillStyle="#173e32";ctx.fillRect(0,0,1200,190);
-    ctx.fillStyle="#d9bd83";ctx.font="bold 24px Arial";ctx.fillText("SUPERNOVA AWARDS 2026",70,65);
-    ctx.fillStyle="#fff";ctx.font="bold 46px Arial";ctx.fillText(current.question,70,130,1050);
-    ctx.fillStyle="#17231f";ctx.font="bold 28px Arial";ctx.fillText("Саналын үр дүн",70,255);
-    const cx=320,cy=520,radius=190;let angle=-Math.PI/2;
-    current.entries.forEach(([name,count],i)=>{const slice=current.total?count/current.total*Math.PI*2:0;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,radius,angle,angle+slice);ctx.closePath();ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();angle+=slice;});
-    ctx.fillStyle="#17231f";ctx.font="bold 26px Arial";ctx.fillText(`Нийт санал: ${current.total}`,650,340);
-    current.entries.forEach(([name,count],i)=>{const y=405+i*65;ctx.fillStyle=COLORS[i%COLORS.length];ctx.fillRect(650,y-22,24,24);ctx.fillStyle="#17231f";ctx.font="24px Arial";ctx.fillText(name,690,y,330);ctx.font="bold 24px Arial";ctx.fillText(`${count} санал · ${current.total?Math.round(count/current.total*100):0}%`,1030,y);});
-    ctx.fillStyle="#758079";ctx.font="20px Arial";ctx.fillText("Supernova Awards 2026",70,840);
-    const link=document.createElement("a");link.download=`supernova-question-${active+1}.png`;link.href=canvas.toDataURL("image/png");link.click();
+    const width = 1600;
+    const ctxCanvas = document.createElement("canvas");
+    const measure = ctxCanvas.getContext("2d");
+    if (!measure) return;
+
+    const voterGroups = current.entries.map(([name, count]) => ({
+      name,
+      count,
+      voters: rows.filter(row => row.answers?.[active] === name).map(row => row.voter_name).filter(Boolean),
+    }));
+    const wrap = (value: string, maxWidth: number, font: string) => {
+      measure.font = font;
+      const words = value.split(/\\s+/);
+      const lines: string[] = [];
+      let line = "";
+      for (const word of words) {
+        const next = line ? line + " " + word : word;
+        if (line && measure.measureText(next).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else line = next;
+      }
+      if (line) lines.push(line);
+      return lines;
+    };
+
+    const titleLines = wrap(current.question, 1420, "bold 42px Arial");
+    const groupLayouts = voterGroups.map(group => {
+      const voterText = group.voters.length ? group.voters.join(" · ") : "Нэрийн мэдээлэл олдсонгүй";
+      const lines = wrap(voterText, 1380, "26px Arial");
+      return { ...group, lines, height: 105 + Math.max(1, lines.length) * 38 };
+    });
+    const height = 360 + titleLines.length * 54 + groupLayouts.reduce((sum, group) => sum + group.height, 0) + 100;
+    ctxCanvas.width = width;
+    ctxCanvas.height = height;
+    const ctx = ctxCanvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.fillStyle = "#f5f3ec";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#173e32";
+    ctx.fillRect(0, 0, width, 190);
+    ctx.fillStyle = "#d9bd83";
+    ctx.font = "bold 26px Arial";
+    ctx.fillText("SUPERNOVA AWARDS 2026", 80, 65);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 42px Arial";
+    titleLines.forEach((line, i) => ctx.fillText(line, 80, 125 + i * 52));
+
+    const chartY = 270 + Math.max(0, titleLines.length - 1) * 52;
+    const cx = 260, cy = chartY + 125, radius = 120;
+    let angle = -Math.PI / 2;
+    current.entries.forEach(([name, count], i) => {
+      const slice = current.total ? count / current.total * Math.PI * 2 : 0;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, angle, angle + slice);
+      ctx.closePath();
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fill();
+      angle += slice;
+    });
+    ctx.fillStyle = "#17231f";
+    ctx.font = "bold 30px Arial";
+    ctx.fillText("Нийт санал: " + current.total, 460, chartY + 90);
+    ctx.font = "24px Arial";
+    ctx.fillText("Санал өгсөн оролцогчдын нэрс", 460, chartY + 140);
+
+    let y = chartY + 300;
+    ctx.fillStyle = "#173e32";
+    ctx.fillRect(80, y, 1440, 54);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 23px Arial";
+    ctx.fillText("СОНГОГДСОН ХҮН", 105, y + 36);
+    ctx.fillText("САНАЛ", 650, y + 36);
+    ctx.fillText("ХЭН САНАЛ ӨГСӨН БЭ?", 790, y + 36);
+    y += 54;
+
+    groupLayouts.forEach((group, i) => {
+      ctx.fillStyle = i % 2 === 0 ? "#fffefa" : "#ebe8df";
+      ctx.fillRect(80, y, 1440, group.height);
+      ctx.fillStyle = "#17231f";
+      ctx.font = "bold 27px Arial";
+      ctx.fillText(group.name, 105, y + 43, 510);
+      ctx.font = "bold 26px Arial";
+      ctx.fillText(String(group.count), 650, y + 43);
+      ctx.font = "24px Arial";
+      group.lines.forEach((line, lineIndex) => ctx.fillText(line, 790, y + 39 + lineIndex * 38));
+      y += group.height;
+    });
+
+    ctx.fillStyle = "#758079";
+    ctx.font = "20px Arial";
+    ctx.fillText("Supernova Awards 2026 · Зөвхөн админд зориулсан мэдээлэл", 80, height - 35);
+    const link = document.createElement("a");
+    link.download = "supernova-question-" + (active + 1) + "-private.png";
+    link.href = ctxCanvas.toDataURL("image/png");
+    link.click();
   }
 
 
