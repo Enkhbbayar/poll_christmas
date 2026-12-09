@@ -68,7 +68,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
     }));
     const wrap = (value: string, maxWidth: number, font: string) => {
       measure.font = font;
-      const words = value.split(/\\s+/);
+      const words = value.trim().split(/\\s+/).filter(Boolean);
       const lines: string[] = [];
       let line = "";
       for (const word of words) {
@@ -76,17 +76,21 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
         if (line && measure.measureText(next).width > maxWidth) {
           lines.push(line);
           line = word;
-        } else line = next;
+        } else {
+          line = next;
+        }
       }
       if (line) lines.push(line);
-      return lines;
+      return lines.length ? lines : [""];
     };
 
     const titleLines = wrap(current.question, 1420, "bold 42px Arial");
     const groupLayouts = voterGroups.map(group => {
       const voterText = group.voters.length ? group.voters.join(" · ") : "Нэрийн мэдээлэл олдсонгүй";
-      const lines = wrap(voterText, 1380, "26px Arial");
-      return { ...group, lines, height: 105 + Math.max(1, lines.length) * 38 };
+      const nameLines = wrap(group.name, 500, "bold 27px Arial");
+      const voterLines = wrap(voterText, 700, "24px Arial");
+      const lineCount = Math.max(nameLines.length, voterLines.length, 1);
+      return { ...group, nameLines, voterLines, height: 44 + lineCount * 38 + 24 };
     });
     const height = 360 + titleLines.length * 54 + groupLayouts.reduce((sum, group) => sum + group.height, 0) + 100;
     ctxCanvas.width = width;
@@ -139,11 +143,11 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
       ctx.fillRect(80, y, 1440, group.height);
       ctx.fillStyle = "#17231f";
       ctx.font = "bold 27px Arial";
-      ctx.fillText(group.name, 105, y + 43, 510);
+      group.nameLines.forEach((line, lineIndex) => ctx.fillText(line, 105, y + 35 + lineIndex * 38, 500));
       ctx.font = "bold 26px Arial";
       ctx.fillText(String(group.count), 650, y + 43);
       ctx.font = "24px Arial";
-      group.lines.forEach((line, lineIndex) => ctx.fillText(line, 790, y + 39 + lineIndex * 38));
+      group.voterLines.forEach((line, lineIndex) => ctx.fillText(line, 790, y + 35 + lineIndex * 38));
       y += group.height;
     });
 
