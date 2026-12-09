@@ -21,6 +21,7 @@ function PersonPhoto({name,large=false,photoUrls}:{name:string;large?:boolean;ph
 export default function AdminDashboard({ rows, nominations, peopleCount, photoUrls }: Props) {
   const [active, setActive] = useState(0);
   const [preview, setPreview] = useState(false);
+  const [attendanceOpen, setAttendanceOpen] = useState(false);
   const [guessPreview, setGuessPreview] = useState(false);
   const [guessSlide, setGuessSlide] = useState(0);
   const [guessOrder, setGuessOrder] = useState<string[]>([]);
@@ -36,6 +37,9 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
   }), [rows, nominations]);
   const current = data[active];
   const turnout = peopleCount ? Math.round(rows.length / peopleCount * 100) : 0;
+  const votedNames = new Set(rows.map(row => row.voter_name?.trim().toLocaleLowerCase()).filter(Boolean));
+  const votedPeople = people.filter(name => votedNames.has(name.toLocaleLowerCase()));
+  const notVotedPeople = people.filter(name => !votedNames.has(name.toLocaleLowerCase()));
   const totalSlides = nominations.length + 2;
   const guessPeople = guessOrder;
   const guessTotalSlides = guessPeople.length * 2;
@@ -171,7 +175,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
       <div className="admin-stat"><span>ИРЦ</span><strong>{turnout}%</strong><div className="admin-meter"><i style={{width:`${Math.min(turnout,100)}%`}} /></div></div>
       <div className="admin-stat"><span>АСУУЛТ</span><strong>{nominations.length}</strong></div>
     </div>
-    <div className="admin-dashboard-actions"><button className="admin-preview-button" onClick={openPreview}>▶ Үр дүнг preview хийх</button><button className="admin-preview-button admin-guess-button" onClick={openGuessPreview}>🧒 Хүүхэд насны зургийг таах</button></div>
+    <div className="admin-dashboard-actions"><button className="admin-preview-button" onClick={openPreview}>▶ Үр дүнг preview хийх</button><button className="admin-preview-button" onClick={()=>setAttendanceOpen(true)}>👥 Ирцийн мэдээлэл</button><button className="admin-preview-button admin-guess-button" onClick={openGuessPreview}>🧒 Хүүхэд насны зургийг таах</button></div>
     <div className="admin-question-head"><div><span className="admin-kicker">ҮР ДҮН · {active+1} / {nominations.length}</span><h2>{current.question}</h2></div><button className="admin-save" onClick={saveImage}>↓ Зураг хадгалах</button></div>
     <section className="admin-result-card" onTouchStart={e=>{touchStart.current=e.touches[0].clientX;}} onTouchEnd={e=>{if(touchStart.current===null)return;const delta=e.changedTouches[0].clientX-touchStart.current;if(Math.abs(delta)>45)change(active+(delta<0?1:-1));touchStart.current=null;}}>
       <div className="admin-chart-wrap">
@@ -190,6 +194,25 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
     <p className="admin-swipe-hint">← Асуултуудын хооронд swipe хийж шилжинэ →</p>
   </div>
 
+  {attendanceOpen&&<div role="dialog" aria-modal="true" aria-label="Ирцийн мэдээлэл" onClick={()=>setAttendanceOpen(false)} style={{position:"fixed",inset:0,zIndex:1000,background:"rgba(10,20,16,.78)",display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
+    <section onClick={e=>e.stopPropagation()} style={{width:"min(760px,100%)",maxHeight:"90vh",overflowY:"auto",background:"#f5f3ec",color:"#173e32",borderRadius:18,padding:24,boxShadow:"0 20px 70px rgba(0,0,0,.35)"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:18}}>
+        <div><p style={{margin:0,fontSize:12,letterSpacing:2,fontWeight:700,color:"#758079"}}>SUPERNOVA AWARDS · 2026</p><h2 style={{margin:"6px 0 0",fontSize:26}}>Ирцийн мэдээлэл</h2></div>
+        <button onClick={()=>setAttendanceOpen(false)} aria-label="Хаах" style={{border:0,background:"#e7e3d9",borderRadius:99,width:40,height:40,fontSize:24,cursor:"pointer"}}>×</button>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:10,marginBottom:20}}>
+        <div style={{background:"#e8e5dc",borderRadius:12,padding:14}}><small>НИЙТ</small><strong style={{display:"block",fontSize:25}}>{people.length}</strong></div>
+        <div style={{background:"#e1eee5",borderRadius:12,padding:14}}><small>САНАЛ ӨГСӨН</small><strong style={{display:"block",fontSize:25,color:"#28734d"}}>{votedPeople.length}</strong></div>
+        <div style={{background:"#f4e7df",borderRadius:12,padding:14}}><small>САНАЛ ӨГӨӨГҮЙ</small><strong style={{display:"block",fontSize:25,color:"#a6533e"}}>{notVotedPeople.length}</strong></div>
+      </div>
+      <div style={{height:10,background:"#e2ded4",borderRadius:99,overflow:"hidden",marginBottom:22}}><div style={{height:"100%",width:`${people.length?votedPeople.length/people.length*100:0}%`,background:"#39845e",borderRadius:99}}/></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:18}}>
+        <div><h3 style={{fontSize:16,margin:"0 0 10px",color:"#28734d"}}>✓ Саналаа өгсөн ({votedPeople.length})</h3>{votedPeople.map(name=><div key={name} style={{padding:"9px 11px",marginBottom:6,background:"#e1eee5",borderRadius:9,fontWeight:600}}>✓ {name}</div>)}</div>
+        <div><h3 style={{fontSize:16,margin:"0 0 10px",color:"#a6533e"}}>○ Саналаа өгөөгүй ({notVotedPeople.length})</h3>{notVotedPeople.map(name=><div key={name} style={{padding:"9px 11px",marginBottom:6,background:"#f4e7df",borderRadius:9,fontWeight:600}}>○ {name}</div>)}</div>
+      </div>
+      <p style={{fontSize:12,color:"#758079",margin:"18px 0 0"}}>Энэ мэдээлэл зөвхөн админ хэсэгт харагдана.</p>
+    </section>
+  </div>}
   {guessPreview&&<div className="slideshow-overlay guess-overlay" role="dialog" aria-modal="true" aria-label="Хүүхэд насны зургийг таах">
     <button className="slideshow-close" onClick={()=>setGuessPreview(false)} aria-label="Таах тоглоом хаах">×</button>
     <div className="slideshow-counter">{guessSlide+1} / {guessTotalSlides}</div>
