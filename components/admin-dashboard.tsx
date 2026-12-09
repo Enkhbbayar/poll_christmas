@@ -82,12 +82,26 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
       let line = "";
       for (const word of words) {
         const next = line ? line + " " + word : word;
-        if (line && measure.measureText(next).width > maxWidth) {
-          lines.push(line);
-          line = word;
-        } else {
+        if (measure.measureText(next).width <= maxWidth) {
           line = next;
+          continue;
         }
+        if (line) {
+          lines.push(line);
+          line = "";
+        }
+        // Also split an unusually long unbroken token so it can never overflow its column.
+        let part = "";
+        for (const char of word) {
+          const candidate = part + char;
+          if (part && measure.measureText(candidate).width > maxWidth) {
+            lines.push(part);
+            part = char;
+          } else {
+            part = candidate;
+          }
+        }
+        line = part;
       }
       if (line) lines.push(line);
       return lines.length ? lines : [""];
@@ -101,10 +115,13 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
       const lineCount = Math.max(nameLines.length, voterLines.length, 1);
       return { ...group, nameLines, voterLines, height: 44 + lineCount * 38 + 24 };
     });
-    const chartY = 270 + Math.max(0, titleLines.length - 1) * 52;
+    // Expand the header when a nomination title wraps to more than one line.
+    const headerHeight = Math.max(190, 180 + (titleLines.length - 1) * 52);
+    const chartY = headerHeight + 80;
     const tableTop = chartY + 300;
     const tableHeight = 54 + groupLayouts.reduce((sum, group) => sum + group.height, 0);
-    const footerSpace = 150;
+    const footerSpace = 180;
+    // Each row is sized from its actual wrapped text, with extra breathing room.
     const height = tableTop + tableHeight + footerSpace;
     ctxCanvas.width = width;
     ctxCanvas.height = height;
@@ -114,7 +131,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
     ctx.fillStyle = "#f5f3ec";
     ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = "#173e32";
-    ctx.fillRect(0, 0, width, 190);
+    ctx.fillRect(0, 0, width, headerHeight);
     ctx.fillStyle = "#d9bd83";
     ctx.font = "bold 26px Arial";
     ctx.fillText("SUPERNOVA AWARDS 2026", 80, 65);
