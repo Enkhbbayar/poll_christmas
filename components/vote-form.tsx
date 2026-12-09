@@ -1,5 +1,5 @@
 "use client";
-import { useMemo,useState,useEffect } from "react";
+import { useState,useEffect } from "react";
 import { people,nominations } from "@/lib/data";
 
 export default function VoteForm({person,slug}:{person:string;slug:string}) {
