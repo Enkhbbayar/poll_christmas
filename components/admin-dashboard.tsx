@@ -27,9 +27,14 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
   const [guessOrder, setGuessOrder] = useState<string[]>([]);
   const [slide, setSlide] = useState(0);
   const touchStart = useRef<number | null>(null);
+  const selectedFor = (row:VoteRow,index:number):string[] => {
+    const value=row.answers?.[String(index)];
+    if(Array.isArray(value))return value.filter((name):name is string=>typeof name==="string");
+    return typeof value==="string"&&value?[value]:[];
+  };
   const data = useMemo(() => nominations.map((question, index) => {
     const counts: Record<string, number> = {};
-    rows.forEach(row => { const name = row.answers?.[index]; if (name) counts[name] = (counts[name] || 0) + 1; });
+    rows.forEach(row => { selectedFor(row,index).forEach(name=>{counts[name]=(counts[name]||0)+1;}); });
     const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]);
     const total = entries.reduce((sum, item) => sum + item[1], 0);
     const winners = entries.length ? entries.filter(([, count]) => count === entries[0][1]) : [];
