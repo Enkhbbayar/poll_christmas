@@ -92,7 +92,11 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
       const lineCount = Math.max(nameLines.length, voterLines.length, 1);
       return { ...group, nameLines, voterLines, height: 44 + lineCount * 38 + 24 };
     });
-    const height = 360 + titleLines.length * 54 + groupLayouts.reduce((sum, group) => sum + group.height, 0) + 100;
+    const chartY = 270 + Math.max(0, titleLines.length - 1) * 52;
+    const tableTop = chartY + 300;
+    const tableHeight = 54 + groupLayouts.reduce((sum, group) => sum + group.height, 0);
+    const footerSpace = 150;
+    const height = tableTop + tableHeight + footerSpace;
     ctxCanvas.width = width;
     ctxCanvas.height = height;
     const ctx = ctxCanvas.getContext("2d");
@@ -109,7 +113,6 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
     ctx.font = "bold 42px Arial";
     titleLines.forEach((line, i) => ctx.fillText(line, 80, 125 + i * 52));
 
-    const chartY = 270 + Math.max(0, titleLines.length - 1) * 52;
     const cx = 260, cy = chartY + 125, radius = 120;
     let angle = -Math.PI / 2;
     current.entries.forEach(([name, count], i) => {
