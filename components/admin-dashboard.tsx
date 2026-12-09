@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { people } from "@/lib/data";
 
-type VoteRow = { voter_name: string; created_at?: string; answers: string[] };
+type VoteRow = { voter_name: string; created_at?: string; answers: Record<string,string[] | string> };
 type Props = { rows: VoteRow[]; nominations: string[]; peopleCount: number; photoUrls: Record<string,string> };
 
 const COLORS = ["#F4B942", "#F07862", "#5DADE2", "#A78BFA", "#E879A8", "#55C6B0"];
@@ -68,7 +68,7 @@ export default function AdminDashboard({ rows, nominations, peopleCount, photoUr
     const voterGroups = current.entries.map(([name, count]) => ({
       name,
       count,
-      voters: rows.filter(row => row.answers?.[active] === name).map(row => row.voter_name).filter(Boolean),
+      voters: rows.filter(row => selectedFor(row,active).includes(name)).map(row => row.voter_name).filter(Boolean),
     }));
     const wrap = (value: string, maxWidth: number, font: string) => {
       measure.font = font;
