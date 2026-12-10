@@ -20,7 +20,8 @@ export const people = [
   "Bayartsetseg",
   "Bayartogtokh",
   "Temuujin",
-  "Enkhtuwshin"
+  "Enkhtuwshin",
+  "Mend-Amar"
 ];
 
 export const personBySlug: Record<string,string> = Object.fromEntries(
